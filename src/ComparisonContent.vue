@@ -7,6 +7,7 @@
 		<ComparisonNavigation
 			:pairs="pairs"
 			:stats="stats"
+			:process-errors="processErrors"
 			:selected-pair="selectedPair"
 			:selected-criteria="selectedCriteria"
 			@pair-selected="onPairSelected"
@@ -45,7 +46,6 @@ import ComparisonSidebar from './components/comparison/ComparisonSidebar.vue'
 import MaplibreMap from './components/map/MaplibreMap.vue'
 
 import { loadState } from '@nextcloud/initial-state'
-import { showError } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { basename } from '@nextcloud/paths'
 
@@ -131,9 +131,6 @@ export default {
 
 	mounted() {
 		emit('nav-toggled')
-		for (const error of this.processErrors) {
-			showError(error)
-		}
 	},
 
 	methods: {

@@ -40,6 +40,12 @@
 					</option>
 				</select>
 			</div>
+			<NcNoteCard v-for="error in processErrors"
+				:key="error"
+				type="warning"
+				:heading="t('gpxpod', 'Processing error')">
+				{{ error }}
+			</NcNoteCard>
 		</template>
 		<!--template #list>
 			list
@@ -66,6 +72,7 @@ import TableLargeIcon from 'vue-material-design-icons/TableLarge.vue'
 
 import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
 import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
+import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 
 export default {
@@ -74,6 +81,7 @@ export default {
 	components: {
 		NcAppNavigation,
 		NcAppNavigationItem,
+		NcNoteCard,
 		NcSelect,
 		ScaleBalanceIcon,
 		TableLargeIcon,
@@ -87,6 +95,10 @@ export default {
 		stats: {
 			type: Object,
 			required: true,
+		},
+		processErrors: {
+			type: Array,
+			default: () => [],
 		},
 		selectedPair: {
 			type: Object,
