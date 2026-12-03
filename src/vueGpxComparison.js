@@ -14,5 +14,7 @@ import '../css/maplibre.scss'
 document.addEventListener('DOMContentLoaded', async (event) => {
 	const app = createApp(ComparisonContent)
 	app.mixin({ methods: { t, n } })
+	// the comparison page is always the authenticated main page, never public
+	app.provide('isPublicPage', false)
 	app.mount('#content')
 })
