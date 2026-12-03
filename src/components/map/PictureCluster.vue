@@ -15,6 +15,8 @@ const LAYER_SUFFIXES = {
 
 const PHOTO_MARKER_SIZE = 45
 
+const GALLERY_MAX_LEAVES = 1000
+
 export default {
 	name: 'PictureCluster',
 
@@ -52,6 +54,7 @@ export default {
 			singleMarkersOnScreen: {},
 			clusterMarkers: {},
 			clusterMarkersOnScreen: {},
+			clusterGalleryPopup: null,
 		}
 	},
 
@@ -140,6 +143,10 @@ export default {
 				p.remove()
 			})
 			this.clickPopups = {}
+
+			// cleanup cluster gallery popup
+			this.clusterGalleryPopup?.remove()
+			this.clusterGalleryPopup = null
 		},
 		bringToTop() {
 			Object.values(LAYER_SUFFIXES).forEach((s) => {
@@ -153,7 +160,12 @@ export default {
 				type: 'geojson',
 				data: this.clusterGeojsonData,
 				cluster: true,
-				clusterMaxZoom: 14,
+				// keep clustering up to the max map zoom so pictures at the same
+				// location always show as a cluster instead of stacking invisibly;
+				// maxzoom must match clusterMaxZoom otherwise tiles stop subdividing
+				// past it and clusters can never dissolve when zooming in
+				maxzoom: 22,
+				clusterMaxZoom: 22,
 				clusterRadius: 50,
 			})
 
@@ -439,7 +451,16 @@ export default {
 		},
 		async onClusterClick(clusterId, clusterCoords) {
 			try {
-				const zoom = await this.map.getSource(this.stringId).getClusterExpansionZoom(clusterId)
+				const clusterSource = this.map.getSource(this.stringId)
+				const leaves = await clusterSource.getClusterLeaves(clusterId, GALLERY_MAX_LEAVES, 0)
+				const zoom = Math.min(
+					await clusterSource.getClusterExpansionZoom(clusterId),
+					this.map.getMaxZoom(),
+				)
+				if (this.leavesWouldOverlap(leaves, zoom)) {
+					this.openClusterGalleryPopup(clusterCoords, leaves)
+					return
+				}
 				this.map.easeTo({
 					center: clusterCoords,
 					zoom,
@@ -447,6 +468,59 @@ export default {
 			} catch (err) {
 				console.error(err)
 			}
+		},
+		// true when zooming to zoom would leave the leaves' markers overlapping,
+		// i.e. the pictures cannot be displayed separately at that zoom
+		leavesWouldOverlap(leaves, zoom) {
+			if (leaves.length < 2) {
+				return false
+			}
+			// world pixel width at this zoom, MapLibre's tile size is 512
+			const pixelsPerDegree = 512 * Math.pow(2, zoom) / 360
+			const [lng, lat] = leaves[0].geometry.coordinates
+			return leaves.every((leaf) => {
+				const [otherLng, otherLat] = leaf.geometry.coordinates
+				const dx = (otherLng - lng) * pixelsPerDegree * Math.cos(lat * Math.PI / 180)
+				const dy = (otherLat - lat) * pixelsPerDegree
+				return Math.hypot(dx, dy) < PHOTO_MARKER_SIZE
+			})
+		},
+		openClusterGalleryPopup(clusterCoords, leaves) {
+			this.clusterGalleryPopup?.remove()
+			this.clusterGalleryPopup = null
+
+			const itemsHtml = leaves.map((leaf) => {
+				const picture = leaf.properties
+				const previewUrl = this.isPublicPage
+					? generateUrl('/apps/files_sharing/publicpreview/{shareToken}?file={filePath}&fileId={fileId}&x=341&y=256&a=true', {
+							shareToken: this.shareToken,
+							filePath: picture.path,
+							fileId: picture.file_id,
+						})
+					: generateUrl('core/preview?fileId={fileId}&x=341&y=256&a=1', { fileId: picture.file_id })
+				const fileUrl = this.isPublicPage
+					? generateUrl('/s/' + this.shareToken)
+					: generateUrl('/f/' + picture.file_id)
+				const formattedDate = moment.unix(picture.date_taken).format('LLL')
+				return '<div class="picture-cluster-gallery--item">'
+					+ '<a href="' + fileUrl + '" target="_blank"><img src="' + previewUrl + '"/></a>'
+					+ '<p class="picture-cluster-gallery--name">' + escapeHtml(basename(picture.path)) + '</p>'
+					+ '<p class="picture-cluster-gallery--date">' + formattedDate + '</p>'
+					+ '</div>'
+			}).join('')
+
+			const html = '<div class="picture-cluster-gallery">' + itemsHtml + '</div>'
+			this.clusterGalleryPopup = new Popup({
+				anchor: 'left',
+				offset: [PHOTO_MARKER_SIZE / 2, -(PHOTO_MARKER_SIZE / 2) - 10],
+				maxWidth: '400px',
+				closeButton: true,
+				closeOnClick: true,
+				className: 'picture-cluster-popup',
+			})
+				.setLngLat(clusterCoords)
+				.setHTML(html)
+				.addTo(this.map)
 		},
 		onClusterMouseEnter(e) {
 			this.bringToTop()

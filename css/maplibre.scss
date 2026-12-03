@@ -218,6 +218,39 @@
 	}
 }
 
+.maplibregl-popup {
+	&.picture-cluster-popup {
+		.picture-cluster-gallery {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 8px;
+		}
+		.picture-cluster-gallery--item {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+			img {
+				width: 80px;
+				height: 80px;
+				object-fit: cover;
+				border: 2px solid var(--color-border);
+				border-radius: var(--border-radius);
+			}
+			.picture-cluster-gallery--name {
+				max-width: 90px;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+				font-weight: bold;
+			}
+			.picture-cluster-gallery--date {
+				font-size: smaller;
+			}
+		}
+	}
+}
+
 .maplibregl-marker {
 	&.picture-marker,
 	&.picture-cluster-marker,
