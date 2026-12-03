@@ -1050,8 +1050,11 @@ class ProcessService {
 						$allGpsProp['exif:GPSLatitudeRef'],
 						$allGpsProp['exif:GPSLongitudeRef']
 					)) {
-						$lon = $this->conversionService->getDecimalCoords(explode(', ', $allGpsProp['exif:GPSLongitude']), $allGpsProp['exif:GPSLongitudeRef']);
-						$lat = $this->conversionService->getDecimalCoords(explode(', ', $allGpsProp['exif:GPSLatitude']), $allGpsProp['exif:GPSLatitudeRef']);
+						// Imagick EXIF property separators changed from ', ' to ',' in 3.7.0
+						$lonParts = array_map('trim', explode(',', $allGpsProp['exif:GPSLongitude']));
+						$latParts = array_map('trim', explode(',', $allGpsProp['exif:GPSLatitude']));
+						$lon = $this->conversionService->getDecimalCoords($lonParts, $allGpsProp['exif:GPSLongitudeRef']);
+						$lat = $this->conversionService->getDecimalCoords($latParts, $allGpsProp['exif:GPSLatitudeRef']);
 						// then get date
 						$dateProp = $img->getImageProperties('exif:DateTimeOriginal');
 						if (isset($dateProp['exif:DateTimeOriginal'])) {
