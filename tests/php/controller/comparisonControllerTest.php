@@ -19,6 +19,7 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\Config\IUserConfig;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use OCP\IInitialStateService;
 use OCP\IRequest;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\Group;
@@ -109,5 +110,32 @@ class ComparisonControllerTest extends TestCase {
 
 		$this->assertInstanceOf(TemplateResponse::class, $resp);
 		$this->assertEquals(200, $resp->getStatus());
+	}
+
+	public function testComparePageProvidesProxyOsmSetting(): void {
+		$this->createTestFile();
+		$appConfig = $this->container->get(IAppConfig::class);
+
+		$_GET = [
+			'path1' => 'testFile1.gpx',
+		];
+
+		$appConfig->setValueString(Application::APP_ID, 'proxy_osm', '1');
+		$this->comparisonController->comparePageGet();
+		$settings = json_decode(
+			$this->container->get(IInitialStateService::class)->getInitialStates()['gpxpod-settings'] ?? 'null',
+			true
+		);
+		$this->assertIsArray($settings);
+		$this->assertTrue($settings['proxy_osm']);
+
+		$appConfig->setValueString(Application::APP_ID, 'proxy_osm', '0');
+		$this->comparisonController->comparePageGet();
+		$settings = json_decode(
+			$this->container->get(IInitialStateService::class)->getInitialStates()['gpxpod-settings'],
+			true
+		);
+		$this->assertIsArray($settings);
+		$this->assertFalse($settings['proxy_osm']);
 	}
 }

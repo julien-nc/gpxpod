@@ -130,6 +130,8 @@ class ComparisonController extends Controller {
 		$maptilerApiKey = $this->toolsService->getEncryptedUserValue($this->userId, 'maptiler_api_key') ?: $adminMaptilerApiKey;
 		$settings['maptiler_api_key'] = $maptilerApiKey;
 
+		$settings['proxy_osm'] = $this->appConfig->getValueString(Application::APP_ID, 'proxy_osm', '1', lazy: true) === '1';
+
 		$userTileServers = $this->tileServerMapper->getTileServersOfUser($this->userId);
 		$adminTileServers = $this->tileServerMapper->getTileServersOfUser(null);
 		$extraTileServers = array_merge($userTileServers, $adminTileServers);
