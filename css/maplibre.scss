@@ -211,6 +211,11 @@
 		flex-direction: column;
 		align-items: center;
 	}
+	/* --direction is the photo direction, --map-bearing is set on the map
+	 * container on rotation and inherited here */
+	.photo-direction {
+		transform: rotate(calc(var(--direction, 0deg) - var(--map-bearing, 0deg)));
+	}
 }
 
 .maplibregl-marker {
@@ -242,8 +247,9 @@
 		left: 50%;
 		width: 0;
 		height: 0;
-		/* orbit around the photo center, --direction is the camera heading */
-		transform: rotate(var(--direction, 0deg));
+		/* orbit around the photo center; --direction is the camera heading relative
+		 * to map north, --map-bearing is set on the map container on map rotation */
+		transform: rotate(calc(var(--direction, 0deg) - var(--map-bearing, 0deg)));
 		pointer-events: none;
 	}
 

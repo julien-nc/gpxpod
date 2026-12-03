@@ -111,6 +111,7 @@ export default {
 			}
 			// release event handlers
 			this.map.off('render', this.onMapRender)
+			this.map.off('rotate', this.onMapRotate)
 
 			// cleanup single markers
 			Object.values(this.singleMarkers).forEach(m => {
@@ -172,6 +173,8 @@ export default {
 			})
 
 			this.map.on('render', this.onMapRender)
+			this.map.on('rotate', this.onMapRotate)
+			this.onMapRotate()
 
 			this.ready = true
 		},
@@ -179,6 +182,11 @@ export default {
 			if (this.map.getSource(this.stringId) && this.map.isSourceLoaded(this.stringId)) {
 				this.updateMarkers()
 			}
+		},
+		onMapRotate() {
+			// arrows and popups are CSS-rotated by their photo direction relative to map
+			// north; expose the map bearing so they can compensate (see .picture-direction-arrow--wrapper)
+			this.map.getContainer().style.setProperty('--map-bearing', this.map.getBearing() + 'deg')
 		},
 		async updateMarkers() {
 			const newSingleMarkers = {}
@@ -357,7 +365,7 @@ export default {
 				+ '<p class="tooltip-photo-name">' + escapeHtml(basename(picture.path)) + '</p>'
 				+ (picture.direction !== null && picture.direction !== undefined
 					? '<p><b>' + t('gpxpod', 'Direction') + ': </b><span class="photo-direction" style="display: inline-block; '
-					+ 'transform: rotate(' + picture.direction + 'deg);">⬆</span> ' + picture.direction + '°</p>'
+					+ '--direction: ' + picture.direction + 'deg;">⬆</span> ' + picture.direction + '°</p>'
 					: '')
 				+ (persistent
 					? '<a href="'
