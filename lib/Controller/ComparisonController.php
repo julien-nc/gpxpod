@@ -24,6 +24,7 @@ use OCP\Config\IUserConfig;
 use OCP\DB\Exception;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use OCP\Files\NotFoundException;
 use OCP\IAppConfig;
 use OCP\IRequest;
 
@@ -62,7 +63,13 @@ class ComparisonController extends Controller {
 			for ($i = 1; $i <= 10; $i++) {
 				if (isset($_GET['path' . $i]) && $_GET['path' . $i] !== '') {
 					$cleanPath = str_replace(['../', '..\\'], '', $_GET['path' . $i]);
-					$file = $userFolder->get($cleanPath);
+					try {
+						$file = $userFolder->get($cleanPath);
+					} catch (NotFoundException $e) {
+						// the file was moved, renamed or deleted since the
+						// comparison link was created, skip it
+						continue;
+					}
 					if ($file instanceof File) {
 						$content = $file->getContent();
 						$gpxs[$cleanPath] = $content;
