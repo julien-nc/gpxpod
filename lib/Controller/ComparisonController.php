@@ -57,6 +57,7 @@ class ComparisonController extends Controller {
 		$userFolder = $this->root->getUserFolder($this->userId);
 
 		$gpxs = [];
+		$errors = [];
 
 		// gpx in GET parameters
 		if (!empty($_GET)) {
@@ -68,6 +69,7 @@ class ComparisonController extends Controller {
 					} catch (NotFoundException $e) {
 						// the file was moved, renamed or deleted since the
 						// comparison link was created, skip it
+						$errors[] = '[' . $cleanPath . '] file not found, it may have been moved, renamed or deleted';
 						continue;
 					}
 					if ($file instanceof File) {
@@ -78,7 +80,7 @@ class ComparisonController extends Controller {
 			}
 		}
 
-		return $this->comparePage($gpxs);
+		return $this->comparePage($gpxs, $errors);
 	}
 
 	/**
@@ -108,20 +110,25 @@ class ComparisonController extends Controller {
 
 	/**
 	 * @param array $gpxFiles
+	 * @param array $process_errors
 	 * @return TemplateResponse
 	 * @throws Exception
 	 */
-	private function comparePage(array $gpxFiles): TemplateResponse {
-		$process_errors = [];
+	private function comparePage(array $gpxFiles, array $process_errors = []): TemplateResponse {
+		$names = [];
+		$geojsons = [];
+		$stats = [];
 
 		if (count($gpxFiles) > 0) {
 			$names = array_keys($gpxFiles);
 			$geojsons = $this->processTrackComparison($gpxFiles, $process_errors);
 			$stats = $this->getStats($gpxFiles, $process_errors);
-			$this->initialStateService->provideInitialState('names', $names);
-			$this->initialStateService->provideInitialState('geojsons', $geojsons);
-			$this->initialStateService->provideInitialState('stats', $stats);
 		}
+
+		$this->initialStateService->provideInitialState('names', $names);
+		$this->initialStateService->provideInitialState('geojsons', $geojsons);
+		$this->initialStateService->provideInitialState('stats', $stats);
+		$this->initialStateService->provideInitialState('process_errors', $process_errors);
 
 		// Settings
 		$settings = [];

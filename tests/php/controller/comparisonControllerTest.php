@@ -73,19 +73,23 @@ class ComparisonControllerTest extends TestCase {
 	protected function tearDown(): void {
 		$_GET = [];
 		$userFolder = $this->container->get(IRootFolder::class)->getUserFolder('test');
-		if ($userFolder->nodeExists('testFile1.gpx')) {
-			$userFolder->get('testFile1.gpx')->delete();
+		foreach (['testFile1.gpx', 'testFile4.gpx', 'testFile7.gpx'] as $name) {
+			if ($userFolder->nodeExists($name)) {
+				$userFolder->get($name)->delete();
+			}
 		}
 	}
 
-	private function createTestFile(): void {
+	private function createTestFiles(array $sourceNames): void {
 		$userFolder = $this->container->get(IRootFolder::class)->getUserFolder('test');
-		$content = file_get_contents('tests/tracks/testFile1.gpx');
-		$userFolder->newFile('testFile1.gpx')->putContent($content);
+		foreach ($sourceNames as $sourceName) {
+			$content = file_get_contents('tests/tracks/' . $sourceName);
+			$userFolder->newFile($sourceName)->putContent($content);
+		}
 	}
 
 	public function testComparePageGetWithMissingFile(): void {
-		$this->createTestFile();
+		$this->createTestFiles(['testFile1.gpx']);
 
 		// one file exists, the other was moved, renamed or deleted
 		$_GET = [
@@ -110,10 +114,39 @@ class ComparisonControllerTest extends TestCase {
 
 		$this->assertInstanceOf(TemplateResponse::class, $resp);
 		$this->assertEquals(200, $resp->getStatus());
+
+		// the frontend expects all these keys, even when empty,
+		// otherwise it crashes on loadState
+		$states = $this->container->get(IInitialStateService::class)->getInitialStates();
+		foreach (['gpxpod-names', 'gpxpod-geojsons', 'gpxpod-stats', 'gpxpod-process_errors'] as $key) {
+			$this->assertArrayHasKey($key, $states, $key . ' should be provided');
+		}
+	}
+
+	public function testComparePageProvidesProcessErrors(): void {
+		$this->createTestFiles(['testFile1.gpx', 'testFile7Empty.gpx']);
+
+		// testFile7Empty.gpx has no track: the pair cannot be compared
+		$_GET = [
+			'path1' => 'testFile1.gpx',
+			'path2' => 'testFile7Empty.gpx',
+		];
+
+		$resp = $this->comparisonController->comparePageGet();
+
+		$this->assertInstanceOf(TemplateResponse::class, $resp);
+		$this->assertEquals(200, $resp->getStatus());
+
+		$errors = json_decode(
+			$this->container->get(IInitialStateService::class)->getInitialStates()['gpxpod-process_errors'],
+			true
+		);
+		$this->assertIsArray($errors);
+		$this->assertNotEmpty($errors);
 	}
 
 	public function testComparePageProvidesProxyOsmSetting(): void {
-		$this->createTestFile();
+		$this->createTestFiles(['testFile1.gpx']);
 		$appConfig = $this->container->get(IAppConfig::class);
 
 		$_GET = [

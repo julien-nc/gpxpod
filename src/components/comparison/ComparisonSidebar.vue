@@ -46,7 +46,7 @@
 						<td v-for="path in trackPaths"
 							:key="path + '.' + fieldName"
 							class="value">
-							{{ v.format(stats[path][fieldName]) }}
+							{{ v.format(stats[path]?.[fieldName]) }}
 						</td>
 					</tr>
 				</tbody>

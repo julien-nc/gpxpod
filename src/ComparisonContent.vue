@@ -45,6 +45,7 @@ import ComparisonSidebar from './components/comparison/ComparisonSidebar.vue'
 import MaplibreMap from './components/map/MaplibreMap.vue'
 
 import { loadState } from '@nextcloud/initial-state'
+import { showError } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { basename } from '@nextcloud/paths'
 
@@ -64,10 +65,11 @@ export default {
 
 	data() {
 		return {
-			settings: loadState('gpxpod', 'settings'),
-			names: loadState('gpxpod', 'names'),
-			geojsons: loadState('gpxpod', 'geojsons'),
-			stats: loadState('gpxpod', 'stats'),
+			settings: loadState('gpxpod', 'settings', {}),
+			names: loadState('gpxpod', 'names', []),
+			geojsons: loadState('gpxpod', 'geojsons', {}),
+			stats: loadState('gpxpod', 'stats', {}),
+			processErrors: loadState('gpxpod', 'process_errors', []),
 			selectedPair: null,
 			selectedCriteria: 'time',
 			showSidebar: false,
@@ -98,8 +100,13 @@ export default {
 			}
 			const tPath1 = this.selectedPair.value[0]
 			const tPath2 = this.selectedPair.value[1]
-			const g1 = this.geojsons[tPath1][tPath2]
-			const g2 = this.geojsons[tPath2][tPath1]
+			const g1 = this.geojsons[tPath1]?.[tPath2]
+			const g2 = this.geojsons[tPath2]?.[tPath1]
+			// one of the two sides can be missing when the comparison of
+			// this pair failed (missing time data for example)
+			if (!g1 || !g2) {
+				return null
+			}
 			return [g1, g2]
 		},
 	},
@@ -116,13 +123,17 @@ export default {
 		if (this.pairs.length > 0) {
 			this.selectedPair = this.pairs[0]
 			const bounds = this.getSelectedPairBounds()
-			this.settings.initialBounds = bounds
-			console.debug('[gpxpod] comparison initial bounds', bounds)
+			if (bounds !== null) {
+				this.settings.initialBounds = bounds
+			}
 		}
 	},
 
 	mounted() {
 		emit('nav-toggled')
+		for (const error of this.processErrors) {
+			showError(error)
+		}
 	},
 
 	methods: {
@@ -134,32 +145,46 @@ export default {
 			this.selectedCriteria = newValue
 		},
 		getSelectedPairBounds() {
-			const gs = [this.selectedPairGeojsons[0], this.selectedPairGeojsons[1]]
-			const featureNorths = []
-			const featureSouths = []
-			const featureEasts = []
-			const featureWests = []
+			const gs = this.selectedPairGeojsons
+			if (gs === null) {
+				return null
+			}
+			let north = null
+			let south = null
+			let east = null
+			let west = null
 			gs.forEach(g => {
 				g.features.forEach(f => {
-					const lats = f.geometry.coordinates.map(c => c[1])
-					featureNorths.push(lats.reduce((acc, val) => Math.max(acc, val)))
-					featureSouths.push(lats.reduce((acc, val) => Math.min(acc, val)))
-					const lons = f.geometry.coordinates.map(c => c[0])
-					featureEasts.push(lons.reduce((acc, val) => Math.max(acc, val)))
-					featureWests.push(lons.reduce((acc, val) => Math.min(acc, val)))
+					f.geometry.coordinates.forEach(c => {
+						if (north === null || c[1] > north) {
+							north = c[1]
+						}
+						if (south === null || c[1] < south) {
+							south = c[1]
+						}
+						if (east === null || c[0] > east) {
+							east = c[0]
+						}
+						if (west === null || c[0] < west) {
+							west = c[0]
+						}
+					})
 				})
 			})
-			return {
-				north: featureNorths.reduce((acc, val) => Math.max(acc, val)),
-				south: featureSouths.reduce((acc, val) => Math.min(acc, val)),
-				east: featureEasts.reduce((acc, val) => Math.max(acc, val)),
-				west: featureWests.reduce((acc, val) => Math.min(acc, val)),
-			}
+			return north === null
+				? null
+				: {
+						north,
+						south,
+						east,
+						west,
+					}
 		},
 		zoomOnComparisonBounds() {
 			const bounds = this.getSelectedPairBounds()
-			console.debug('[gpxpod] comparison zoom on', bounds)
-			emit('zoom-on-bounds', bounds)
+			if (bounds !== null) {
+				emit('zoom-on-bounds', bounds)
+			}
 		},
 		saveOptions(values) {
 			Object.assign(this.settings, values)
