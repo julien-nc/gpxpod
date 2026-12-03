@@ -236,6 +236,27 @@
 		border-width: 11px 8px 0;
 	}
 
+	.picture-direction-arrow--wrapper {
+		position: absolute;
+		top: calc(50% - 6px);
+		left: 50%;
+		width: 0;
+		height: 0;
+		/* orbit around the photo center, --direction is the camera heading */
+		transform: rotate(var(--direction, 0deg));
+		pointer-events: none;
+	}
+
+	.picture-direction-arrow {
+		position: absolute;
+		bottom: 30px;
+		left: -7px;
+		border-style: solid;
+		border-width: 0 7px 12px 7px;
+		border-color: transparent transparent var(--color-primary-element) transparent;
+		filter: drop-shadow(0 0 1px var(--color-main-background));
+	}
+
 	.picture-cluster-marker--count {
 		color: var(--color-main-text);
 		position: absolute;

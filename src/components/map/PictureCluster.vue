@@ -226,7 +226,7 @@ export default {
 									fileId: picture.file_id,
 								})
 							: generateUrl('core/preview?fileId={fileId}&x=341&y=256&a=1', { fileId: picture.file_id })
-						const el = this.createMarkerElement(previewUrl)
+						const el = this.createMarkerElement(previewUrl, false, 0, picture.direction)
 						this.singleMarkers[id] = this.createSingleMarker(id, el, coords, picture, previewUrl)
 					}
 					newSingleMarkers[id] = this.singleMarkers[id]
@@ -311,7 +311,7 @@ export default {
 			markerElement.addEventListener('click', markerElement.clickListener)
 			return marker
 		},
-		createMarkerElement(previewUrl, isCluster = false, count = 0) {
+		createMarkerElement(previewUrl, isCluster = false, count = 0, direction = null) {
 			const mainDiv = document.createElement('div')
 			mainDiv.classList.add(isCluster ? 'picture-cluster-marker' : 'picture-marker')
 			const innerDiv = document.createElement('div')
@@ -337,6 +337,14 @@ export default {
 				countDiv.classList.add('picture-cluster-marker--count')
 				countDiv.textContent = count > 99 ? '99+' : count
 				innerDiv.appendChild(countDiv)
+			} else if (direction !== null && direction !== undefined) {
+				const arrowWrapper = document.createElement('div')
+				arrowWrapper.classList.add('picture-direction-arrow--wrapper')
+				arrowWrapper.style.setProperty('--direction', direction + 'deg')
+				const arrow = document.createElement('div')
+				arrow.classList.add('picture-direction-arrow')
+				arrowWrapper.appendChild(arrow)
+				mainDiv.appendChild(arrowWrapper)
 			}
 			return mainDiv
 		},
