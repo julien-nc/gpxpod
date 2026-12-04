@@ -97,7 +97,7 @@ export default {
 				dataHtml += '<strong>' + t('gpxpod', 'Date') + '</strong>: ' + moment.unix(props.time).format('YYYY-MM-DD HH:mm:ss (Z)') + '<br>'
 			}
 			if (props.elevation) {
-				dataHtml += '<strong>' + t('gpxpod', 'Altitude') + '</strong>: ' + metersToElevation(props.elevation) + '<br>'
+				dataHtml += '<strong>' + t('gpxpod', 'Altitude') + '</strong>: ' + metersToElevation(props.elevation, this.settings.distance_unit) + '<br>'
 			}
 			const html = '<div ' + containerClass + ' style="border-color: ' + this.track.color + ';">'
 				+ dataHtml
