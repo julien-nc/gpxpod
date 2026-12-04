@@ -124,6 +124,7 @@ class PageControllerTest extends TestCase {
 			$c->get(ICrypto::class),
 			$c->get(IDBConnection::class),
 			$c->get(TileServerMapper::class),
+			$c->get(ToolsService::class),
 			'test'
 		);
 	}

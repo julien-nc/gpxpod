@@ -10,6 +10,7 @@ namespace OCA\GpxPod\Controller;
 
 use OCA\GpxPod\AppInfo\Application;
 use OCA\GpxPod\Db\TileServerMapper;
+use OCA\GpxPod\Service\ToolsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -36,6 +37,7 @@ class UtilsController extends Controller {
 		private ICrypto $crypto,
 		private IDBConnection $db,
 		private TileServerMapper $tileServerMapper,
+		private ToolsService $toolsService,
 		private ?string $userId,
 	) {
 		parent::__construct($appName, $request);
@@ -127,7 +129,7 @@ class UtilsController extends Controller {
 		foreach ($keys as $key) {
 			$value = $this->userConfig->getValueString($this->userId, Application::APP_ID, $key, lazy: true);
 			if ($key === 'maptiler_api_key' && $value !== '') {
-				$ov[$key] = $this->crypto->decrypt($value);
+				$ov[$key] = $this->toolsService->decryptUserValue($value);
 			} else {
 				$ov[$key] = $value;
 			}
