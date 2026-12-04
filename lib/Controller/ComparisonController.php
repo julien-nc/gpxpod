@@ -139,6 +139,8 @@ class ComparisonController extends Controller {
 
 		$settings['proxy_osm'] = $this->appConfig->getValueString(Application::APP_ID, 'proxy_osm', '1', lazy: true) === '1';
 
+		$settings['terrain_tile_server'] = $this->appConfig->getValueString(Application::APP_ID, 'terrain_tile_server', lazy: true);
+
 		$userTileServers = $this->tileServerMapper->getTileServersOfUser($this->userId);
 		$adminTileServers = $this->tileServerMapper->getTileServersOfUser(null);
 		$extraTileServers = array_merge($userTileServers, $adminTileServers);

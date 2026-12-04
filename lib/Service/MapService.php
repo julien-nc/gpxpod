@@ -53,6 +53,8 @@ class MapService {
 			// vector tiles
 			->addAllowedConnectDomain('https://api.maptiler.com')
 			->addAllowedConnectDomain('https://tiles.openfreemap.org')
+			// terrain fallback (Mapzen terrarium tiles)
+			->addAllowedConnectDomain('https://elevation-tiles-prod.s3.amazonaws.com')
 			// for https://api.maptiler.com/resources/logo.svg
 			->addAllowedImageDomain('https://api.maptiler.com')
 			// nominatim (not needed, we proxy requests through the server)
@@ -86,6 +88,14 @@ class MapService {
 					$csp->addAllowedConnectDomain('https://' . $domain);
 				}
 			}
+		}
+
+		// admin-defined custom terrain tile server
+		$terrainTileServer = $this->appConfig->getValueString(Application::APP_ID, 'terrain_tile_server', lazy: true);
+		$scheme = parse_url($terrainTileServer, PHP_URL_SCHEME);
+		$domain = parse_url($terrainTileServer, PHP_URL_HOST);
+		if ($scheme !== null && $scheme !== false && $domain !== null && $domain !== false) {
+			$csp->addAllowedConnectDomain($scheme . '://' . $domain);
 		}
 	}
 

@@ -32,6 +32,7 @@ class Admin implements ISettings {
 	public function getForm(): TemplateResponse {
 		$geocoderUrl = $this->appConfig->getValueString(Application::APP_ID, 'geocoder_url', lazy: true);
 		$adminMaptilerApiKey = $this->appConfig->getValueString(Application::APP_ID, 'maptiler_api_key', lazy: true);
+		$terrainTileServer = $this->appConfig->getValueString(Application::APP_ID, 'terrain_tile_server', lazy: true);
 		$useGpsbabel = $this->appConfig->getValueString(Application::APP_ID, 'use_gpsbabel', '0', lazy: true) === '1';
 		$proxyOsm = $this->appConfig->getValueString(Application::APP_ID, 'proxy_osm', '1', lazy: true) === '1';
 		$adminTileServers = $this->tileServerMapper->getTileServersOfUser(null);
@@ -40,6 +41,7 @@ class Admin implements ISettings {
 			'geocoder_url' => $geocoderUrl,
 			// do not expose the stored value to the user
 			'maptiler_api_key' => $adminMaptilerApiKey ? 'dummyApiKey' : '',
+			'terrain_tile_server' => $terrainTileServer,
 			'use_gpsbabel' => $useGpsbabel,
 			'proxy_osm' => $proxyOsm,
 			'extra_tile_servers' => $adminTileServers,

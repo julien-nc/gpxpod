@@ -30,6 +30,27 @@
 				</template>
 			</NcTextField>
 			<NcNoteCard type="info">
+				{{ t('gpxpod', 'Terrain elevation source. If the current map style already provides elevation tiles, they are used. Otherwise, you can define a custom terrain tile server below. It can be a URL template for terrarium-encoded tiles or a tiles.json URL (its encoding will be honored). When no API key and no custom server are defined, public Mapzen Terrarium tiles are used.') }}
+			</NcNoteCard>
+			<NcTextField
+				v-model="state.terrain_tile_server"
+				:label="t('gpxpod', 'Custom terrain tile server URL')"
+				:placeholder="t('gpxpod', 'For example: {example}',
+					{ example: 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png' })"
+				:show-trailing-button="!!state.terrain_tile_server"
+				@update:model-value="onTerrainTileServerInput"
+				@trailing-button-click="state.terrain_tile_server = ''; onTerrainTileServerInput()">
+				<template #icon>
+					<ImageFilterHdrOutlineIcon :size="20" />
+				</template>
+			</NcTextField>
+			<NcNoteCard type="info">
+				{{ t('gpxpod', 'The URL can be a tile template like {terrariumExample} or a tiles.json URL like {jsonExample}.', {
+					terrariumExample: 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png',
+					jsonExample: 'https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=YOUR_KEY',
+				}) }}
+			</NcNoteCard>
+			<NcNoteCard type="info">
 				{{ t('gpxpod', 'GpxPod uses Nominatim by default. As an alternative, you can use Photon by setting the following setting to the API URL of a Photon instance.') }}
 			</NcNoteCard>
 			<NcTextField
@@ -62,6 +83,7 @@
 <script>
 import KeyOutlineIcon from 'vue-material-design-icons/KeyOutline.vue'
 import SearchWebIcon from 'vue-material-design-icons/SearchWeb.vue'
+import ImageFilterHdrOutlineIcon from 'vue-material-design-icons/ImageFilterHdrOutline.vue'
 
 import GpxpodIcon from './icons/GpxpodIcon.vue'
 
@@ -88,6 +110,7 @@ export default {
 		GpxpodIcon,
 		KeyOutlineIcon,
 		SearchWebIcon,
+		ImageFilterHdrOutlineIcon,
 		NcNoteCard,
 		NcFormBox,
 		NcFormBoxSwitch,
@@ -131,6 +154,13 @@ export default {
 			delay(() => {
 				this.saveOptions({
 					geocoder_url: this.state.geocoder_url,
+				}, false)
+			}, 2000)()
+		},
+		onTerrainTileServerInput() {
+			delay(() => {
+				this.saveOptions({
+					terrain_tile_server: this.state.terrain_tile_server,
 				}, false)
 			}, 2000)()
 		},

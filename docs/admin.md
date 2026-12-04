@@ -28,6 +28,20 @@ tar xvf gpxpod-x.x.x.tar.gz
 You must set a custom API key in the global (or per user) settings, for at least MapTiler. The default key as shipped will not work.
 You can get a free MapTiler API key on https://maptiler.com in your "API keys" account settings.
 
+### 3D terrain elevation
+
+When terrain is enabled, the elevation tiles are chosen in this order:
+
+1. the `raster-dem` source of the currently selected map style, if the style provides one,
+2. the custom terrain tile server you define in the admin settings,
+3. MapTiler terrain tiles, if a MapTiler API key is set,
+4. public Mapzen Terrarium tiles (no API key required, hosted by AWS Open Data).
+
+The custom terrain tile server URL can be:
+
+* a tile template for terrarium-encoded tiles, for example: `https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png`
+* a tiles.json URL, for example: `https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=YOUR_KEY` (the encoding declared in the TileJSON is honored)
+
 ## Integration in "Files" app (optional, tested with ownCloud 10, Nextcloud 11 and 12)
 
 For logged in users, the default action for .gpx file in "Files" app is to view it in GpxPod. The "view in GpxPod" action is also available in context menu for directories and .gpx files.

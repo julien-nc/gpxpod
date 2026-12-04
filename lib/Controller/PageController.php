@@ -115,6 +115,8 @@ class PageController extends Controller {
 		$maptilerApiKey = $this->toolsService->getEncryptedUserValue($this->userId, 'maptiler_api_key') ?: $adminMaptilerApiKey;
 		$settings['maptiler_api_key'] = $maptilerApiKey;
 
+		$settings['terrain_tile_server'] = $this->appConfig->getValueString(Application::APP_ID, 'terrain_tile_server', lazy: true);
+
 		$adminProxyOsm = $this->appConfig->getValueString(Application::APP_ID, 'proxy_osm', '1', lazy: true) === '1';
 		$settings['proxy_osm'] = $adminProxyOsm;
 
@@ -304,6 +306,7 @@ class PageController extends Controller {
 			'global_track_colorization' => '0',
 			'show_marker_cluster' => '0',
 			'maptiler_api_key' => $maptilerApiKey,
+			'terrain_tile_server' => $this->appConfig->getValueString(Application::APP_ID, 'terrain_tile_server', lazy: true),
 		];
 		$settings = $this->getDefaultSettings($settings);
 

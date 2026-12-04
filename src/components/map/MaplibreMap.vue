@@ -140,6 +140,7 @@ import {
 	getVectorStyles,
 	getExtraTileServers,
 	getOpenFreeMapStyles,
+	getTerrainSource,
 } from '../../tileServers.js'
 import { kmphToSpeed, metersToElevation, metersToDistance, minPerKmToPace, formatExtensionKey, formatExtensionValue } from '../../utils.js'
 import { mapImages, mapVectorImages, webglSupported } from '../../mapUtils.js'
@@ -715,11 +716,7 @@ export default {
 				// growing starts only when terrain tiles are loaded (to reduce glitching)
 				this.map.on('data', dataEventTerrainGrow)
 
-				this.map.addSource('terrain', {
-					type: 'raster-dem',
-					// url: 'https://api.maptiler.com/tiles/terrain-rgb/tiles.json?key=' + this.settings.maptiler_api_key,
-					url: generateUrl('/apps/gpxpod/maptiler/tiles/terrain-rgb-v2/tiles.json?key=' + this.settings.maptiler_api_key),
-				})
+				this.map.addSource('terrain', getTerrainSource(this.settings, this.map))
 
 				// Setting up the terrain with a 0 exaggeration factor
 				// so it loads ~seamlessly and then can grow from there
