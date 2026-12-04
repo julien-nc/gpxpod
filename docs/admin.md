@@ -42,6 +42,8 @@ The custom terrain tile server URL can be:
 * a tile template for terrarium-encoded tiles, for example: `https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png`
 * a tiles.json URL, for example: `https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=YOUR_KEY` (the encoding declared in the TileJSON is honored)
 
+When the "Proxy map tiles/vectors requests via Nextcloud" admin option is enabled, all terrain tile requests (custom server and public fallback) are proxied through your Nextcloud instance. In that case the configured URL, including any API key it contains, is never sent to users' browsers.
+
 ## Integration in "Files" app (optional, tested with ownCloud 10, Nextcloud 11 and 12)
 
 For logged in users, the default action for .gpx file in "Files" app is to view it in GpxPod. The "view in GpxPod" action is also available in context menu for directories and .gpx files.

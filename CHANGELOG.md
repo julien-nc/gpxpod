@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Added
 
 - Use the raster-dem source of the current map style for 3D terrain when available, allow the admin to define a custom terrain tile server and fall back on public Mapzen Terrarium tiles when no MapTiler API key is set @julien-nc [#66](https://github.com/julien-nc/gpxpod/issues/66)
+- Proxy terrain tile requests (custom terrain tile server and public fallback) via Nextcloud when the proxy admin option is enabled, so the configured URL never reaches users' browsers @julien-nc
 
 ## 8.6.1 – 2026-11-13
 

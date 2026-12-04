@@ -115,9 +115,16 @@ class PageController extends Controller {
 		$maptilerApiKey = $this->toolsService->getEncryptedUserValue($this->userId, 'maptiler_api_key') ?: $adminMaptilerApiKey;
 		$settings['maptiler_api_key'] = $maptilerApiKey;
 
-		$settings['terrain_tile_server'] = $this->appConfig->getValueString(Application::APP_ID, 'terrain_tile_server', lazy: true);
-
+		// the terrain tile server URL may contain credentials:
+		// only expose it to the client when it is not proxied through Nextcloud
 		$adminProxyOsm = $this->appConfig->getValueString(Application::APP_ID, 'proxy_osm', '1', lazy: true) === '1';
+		$terrainTileServer = $this->appConfig->getValueString(Application::APP_ID, 'terrain_tile_server', lazy: true);
+		if ($adminProxyOsm) {
+			$settings['terrain_tile_server_proxied'] = $terrainTileServer !== '';
+		} else {
+			$settings['terrain_tile_server'] = $terrainTileServer;
+		}
+
 		$settings['proxy_osm'] = $adminProxyOsm;
 
 		$settings = $this->getDefaultSettings($settings);
@@ -306,8 +313,15 @@ class PageController extends Controller {
 			'global_track_colorization' => '0',
 			'show_marker_cluster' => '0',
 			'maptiler_api_key' => $maptilerApiKey,
-			'terrain_tile_server' => $this->appConfig->getValueString(Application::APP_ID, 'terrain_tile_server', lazy: true),
 		];
+		// the terrain tile server URL may contain credentials:
+		// only expose it to the client when it is not proxied through Nextcloud
+		$terrainTileServer = $this->appConfig->getValueString(Application::APP_ID, 'terrain_tile_server', lazy: true);
+		if ($this->mapService->isProxyEnabled()) {
+			$settings['terrain_tile_server_proxied'] = $terrainTileServer !== '';
+		} else {
+			$settings['terrain_tile_server'] = $terrainTileServer;
+		}
 		$settings = $this->getDefaultSettings($settings);
 
 		$userTileServers = $this->tileServerMapper->getTileServersOfUser($sharedBy);

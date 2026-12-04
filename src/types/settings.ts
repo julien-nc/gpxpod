@@ -34,7 +34,8 @@ export interface GpxpodSettings {
 	terrainExaggeration: string | number
 	fontScale: string | number
 	maptiler_api_key: string
-	terrain_tile_server: string
+	terrain_tile_server?: string
+	terrain_tile_server_proxied?: boolean
 	extra_tile_servers: TileServer[]
 	app_version: string
 }

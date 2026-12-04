@@ -30,7 +30,7 @@
 				</template>
 			</NcTextField>
 			<NcNoteCard type="info">
-				{{ t('gpxpod', 'Terrain elevation source. If the current map style already provides elevation tiles, they are used. Otherwise, you can define a custom terrain tile server below. It can be a URL template for terrarium-encoded tiles or a tiles.json URL (its encoding will be honored). When no API key and no custom server are defined, public Mapzen Terrarium tiles are used.') }}
+				{{ t('gpxpod', 'Terrain elevation source. If the current map style already provides elevation tiles, they are used. Otherwise, you can define a custom terrain tile server below. It can be a URL template for terrarium-encoded tiles or a tiles.json URL (its encoding will be honored). When no API key and no custom server are defined, public Mapzen Terrarium tiles are used. Requests are proxied via Nextcloud when the corresponding option is enabled.') }}
 			</NcNoteCard>
 			<NcTextField
 				v-model="state.terrain_tile_server"
