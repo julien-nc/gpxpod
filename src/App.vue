@@ -76,8 +76,8 @@
 			@save-options="saveOptions"
 			@save-options-debounced="saveOptionsDebounced" />
 		<NcDialog v-model:open="showBlockedPopupDialog"
-			:name="t('cospend', 'Info')"
-			:message="t('cospend', 'Allow popups for this page in order to open the comparison tab/window.')" />
+			:name="t('gpxpod', 'Info')"
+			:message="t('gpxpod', 'Allow popups for this page in order to open the comparison tab/window.')" />
 		<NcDialog v-model:open="showRemoveAllDirectoriesDialog"
 			:name="t('gpxpod', 'Remove all directories')"
 			:message="removeAllDirectoriesMessage">
