@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace OCA\GpxPod\Service;
 
+use DateTime;
 use DOMDocument;
 use OCA\GpxPod\AppInfo\Application;
 use OCP\Config\IUserConfig;
@@ -19,6 +20,17 @@ class ToolsService {
 		private ICrypto $crypto,
 		private IUserConfig $userConfig,
 	) {
+	}
+
+	/**
+	 * Seconds precision is not enough for high frequency tracks: consecutive
+	 * points of a 10 Hz recording can share the same second, making time
+	 * deltas (and thus speeds) 0. Return float seconds with millisecond
+	 * precision, the maximum precision GPX <time> values carry in practice.
+	 */
+	public static function timeToFloatSeconds(DateTime $time): float {
+		// 'U' = epoch seconds, 'v' = 3-digit milliseconds
+		return (float)($time->format('Uv')) / 1000;
 	}
 
 	public function getEncryptedUserValue(?string $userId, string $key): string {

@@ -550,6 +550,11 @@ export default {
 
 			const distance = ll1.distanceTo(ll2)
 			const time = ts2 - ts1
+			// loggers recording at high frequency can store whole seconds only,
+			// consecutive points then have identical timestamps
+			if (time <= 0) {
+				return null
+			}
 			return distance / time * 3.6
 		},
 		getLineTimestampLabels(points) {

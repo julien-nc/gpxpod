@@ -802,7 +802,7 @@ class ComparisonController extends Controller {
 							}
 
 							if ($lastPoint !== null && $pointtime !== null && $lastTime !== null) {
-								$t = abs($lastTime->getTimestamp() - $pointtime->getTimestamp());
+								$t = abs(ToolsService::timeToFloatSeconds($lastTime) - ToolsService::timeToFloatSeconds($pointtime));
 
 								$speed = 0;
 								if ($t > 0) {
@@ -901,7 +901,7 @@ class ComparisonController extends Controller {
 						}
 
 						if ($lastPoint !== null && $pointtime !== null && $lastTime !== null) {
-							$t = abs($lastTime->getTimestamp() - $pointtime->getTimestamp());
+							$t = abs(ToolsService::timeToFloatSeconds($lastTime) - ToolsService::timeToFloatSeconds($pointtime));
 
 							$speed = 0;
 							if ($t > 0) {

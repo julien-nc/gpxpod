@@ -231,9 +231,17 @@ export default {
 			const ts1 = previousPoint[3]
 			const ll2 = new LngLat(p[0], p[1])
 			const ts2 = p[3]
+			if (ts1 === null || ts2 === null) {
+				return null
+			}
 
 			const distance = ll1.distanceTo(ll2)
 			const time = ts2 - ts1
+			// high frequency loggers can store whole seconds only, consecutive
+			// points then have identical timestamps
+			if (!(time > 0)) {
+				return null
+			}
 			return distance / time * 3.6
 		},
 		onMouseEnterPointInfo(e) {

@@ -71,4 +71,20 @@ class ToolsServiceTest extends TestCase {
 
 		$this->assertSame($clearValue, $this->toolsService->getEncryptedUserValue('user', 'maptiler_api_key'));
 	}
+
+	public function testTimeToFloatSecondsKeepsMilliseconds(): void {
+		$time = new \DateTime('2026-09-09T12:57:23.504+00:00');
+
+		$this->assertEqualsWithDelta(
+			strtotime('2026-09-09T12:57:23+00:00') + 0.504,
+			ToolsService::timeToFloatSeconds($time),
+			0.000001
+		);
+	}
+
+	public function testTimeToFloatSecondsWithoutFractionalPart(): void {
+		$time = new \DateTime('2026-09-09T12:57:23+00:00');
+
+		$this->assertSame((float)strtotime('2026-09-09T12:57:23+00:00'), ToolsService::timeToFloatSeconds($time));
+	}
 }

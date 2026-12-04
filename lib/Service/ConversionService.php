@@ -833,7 +833,7 @@ class ConversionService {
 			$point->longitude,
 			$point->latitude,
 			$point->elevation,
-			$point->time !== null ? $point->time->getTimestamp() : null,
+			$point->time !== null ? ToolsService::timeToFloatSeconds($point->time) : null,
 			$point->extensions !== null ? $point->extensions->toArray() : null,
 		];
 	}

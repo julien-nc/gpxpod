@@ -335,6 +335,11 @@ export default {
 		getSpeed(ll1, ll2, coord1, coord2) {
 			const distance = ll1.distanceTo(ll2)
 			const time = coord2[3] - coord1[3]
+			// points without time give a NaN delta and high frequency loggers
+			// storing whole seconds can give a 0 delta
+			if (!(time > 0)) {
+				return null
+			}
 			return distance / time
 		},
 		getColor(min, max, value) {

@@ -579,7 +579,7 @@ class ProcessService {
 
 	private function processSegment(SimpleXMLElement $points, ?float $trackMarkerLat, ?float $trackMarkerLon,
 		?DateTime $dateBegin, ?DateTime $dateEnd, float $totalDistance,
-		int $stoppedTime, int $movingTime,
+		float $stoppedTime, float $movingTime,
 		float $stoppedDistance, float $movingDistance,
 		?float $minElevation, ?float $maxElevation,
 		?float $north, ?float $south, ?float $east, ?float $west,
@@ -693,7 +693,7 @@ class ProcessService {
 				}
 
 				if ($pointTime !== null && $previousTime !== null) {
-					$t = abs($previousTime->getTimestamp() - $pointTime->getTimestamp());
+					$t = abs(ToolsService::timeToFloatSeconds($previousTime) - ToolsService::timeToFloatSeconds($pointTime));
 
 					$speed = 0;
 					if ($t > 0) {
@@ -777,7 +777,7 @@ class ProcessService {
 				if ($time === null || $lastTime === null) {
 					continue;
 				}
-				$timeDelta = abs($lastTime->getTimestamp() - $time->getTimestamp());
+				$timeDelta = abs(ToolsService::timeToFloatSeconds($lastTime) - ToolsService::timeToFloatSeconds($time));
 				if (!is_null($point['lat']) && !is_null($point['lon']) && !is_null($lastPoint['lat']) && !is_null($lastPoint['lon'])
 					&& $timeDelta > 0) {
 					$distance = $this->distanceBetweenGpxPoints($point, $lastPoint);
@@ -1313,7 +1313,7 @@ class ProcessService {
 		$file->move($userFolderPath . $newTrackPath);
 	}
 
-	public function cutTrack(int $trackId, string $userId, ?int $before = null, ?int $after = null): Track {
+	public function cutTrack(int $trackId, string $userId, ?float $before = null, ?float $after = null): Track {
 		if ($before === null && $after === null) {
 			throw new Exception('before_after_undefined');
 		}
@@ -1373,7 +1373,7 @@ class ProcessService {
 			array_map(static function (Segment $segment) use (&$segments, $comparisonFunction) {
 				$filteredPoints = array_values(array_filter($segment->points, static function (Point $point) use (&$segments, $comparisonFunction) {
 					return $point->longitude !== null && $point->latitude !== null
-						&& ($point->time === null || $comparisonFunction($point->time->getTimestamp()));
+						&& ($point->time === null || $comparisonFunction(ToolsService::timeToFloatSeconds($point->time)));
 				}));
 				if (!empty($filteredPoints)) {
 					$segment->points = $filteredPoints;
@@ -1390,7 +1390,7 @@ class ProcessService {
 		array_map(static function (Route $route) use (&$newPhpGpxFile, $comparisonFunction) {
 			$filteredPoints = array_values(array_filter($route->points, static function (Point $point) use ($comparisonFunction) {
 				return $point->longitude !== null && $point->latitude !== null
-					&& ($point->time === null || $comparisonFunction($point->time->getTimestamp()));
+					&& ($point->time === null || $comparisonFunction(ToolsService::timeToFloatSeconds($point->time)));
 			}));
 			if (!empty($filteredPoints)) {
 				$route->points = $filteredPoints;
@@ -1402,7 +1402,7 @@ class ProcessService {
 		array_map(static function (Point $waypoint) use (&$newPhpGpxFile) {
 			$newPhpGpxFile->waypoints[] = $waypoint;
 		}, array_values(array_filter($phpGpxFile->waypoints, static function (Point $point) use (&$newPhpGpxFile, $comparisonFunction) {
-			return $point->longitude !== null && $point->latitude !== null && ($point->time === null || $comparisonFunction($point->time->getTimestamp()));
+			return $point->longitude !== null && $point->latitude !== null && ($point->time === null || $comparisonFunction(ToolsService::timeToFloatSeconds($point->time)));
 		})));
 
 		return $newPhpGpxFile;

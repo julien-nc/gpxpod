@@ -836,12 +836,12 @@ class PageController extends Controller {
 
 	/**
 	 * @param int $id
-	 * @param int|null $before
-	 * @param int|null $after
+	 * @param float|null $before
+	 * @param float|null $after
 	 * @return DataResponse
 	 */
 	#[NoAdminRequired]
-	public function cutTrack(int $id, ?int $before = null, ?int $after = null): DataResponse {
+	public function cutTrack(int $id, ?float $before = null, ?float $after = null): DataResponse {
 		if ($before === null && $after === null) {
 			return new DataResponse('before_after_undefined', Http::STATUS_BAD_REQUEST);
 		}
