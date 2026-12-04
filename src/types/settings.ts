@@ -24,6 +24,7 @@ export interface GpxpodSettings {
 	compact_mode: string
 	line_border: string
 	direction_arrows: string
+	chart_zoom_shift_required: string
 	arrows_scale_factor: string | number
 	arrows_spacing: string | number
 	line_width: string | number

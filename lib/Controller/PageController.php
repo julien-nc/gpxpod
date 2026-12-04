@@ -719,6 +719,9 @@ class PageController extends Controller {
 		if (!isset($settings['chart_datasets'])) {
 			$settings['chart_datasets'] = '';
 		}
+		if (!isset($settings['chart_zoom_shift_required'])) {
+			$settings['chart_zoom_shift_required'] = '1';
+		}
 		if (!isset($settings['chart_y_scale'])) {
 			$settings['chart_y_scale'] = 'none';
 		}

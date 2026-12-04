@@ -101,6 +101,14 @@
 							{{ t('gpxpod', 'Draw line direction arrows') }}
 						</div>
 					</NcFormBoxSwitch>
+					<NcFormBoxSwitch
+						:model-value="settings.chart_zoom_shift_required === '1'"
+						@update:model-value="onCheckboxChanged($event, 'chart_zoom_shift_required')">
+						<div class="checkbox-inner">
+							<MouseVariantIcon :size="20" class="inline-icon" />
+							{{ t('gpxpod', 'Require holding the SHIFT key to zoom charts with the mouse wheel') }}
+						</div>
+					</NcFormBoxSwitch>
 					<NcInputField
 						:model-value="settings.arrows_scale_factor"
 						type="number"
@@ -384,6 +392,7 @@ import ArrowSplitVerticalIcon from 'vue-material-design-icons/ArrowSplitVertical
 import OpacityIcon from 'vue-material-design-icons/Opacity.vue'
 import MinusIcon from 'vue-material-design-icons/Minus.vue'
 import ArrowRightIcon from 'vue-material-design-icons/ArrowRight.vue'
+import MouseVariantIcon from 'vue-material-design-icons/MouseVariant.vue'
 import ViewCompactOutlineIcon from 'vue-material-design-icons/ViewCompactOutline.vue'
 import ChartAreasplineVariantIcon from 'vue-material-design-icons/ChartAreasplineVariant.vue'
 import FormatSizeIcon from 'vue-material-design-icons/FormatSize.vue'
@@ -456,6 +465,7 @@ export default {
 		ViewCompactOutlineIcon,
 		MinusIcon,
 		ArrowRightIcon,
+		MouseVariantIcon,
 		OpacityIcon,
 		ArrowSplitVerticalIcon,
 		UndoIcon,
