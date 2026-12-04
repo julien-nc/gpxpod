@@ -32,6 +32,14 @@
 							</template>
 							{{ t('gpxpod', 'Recursively add a directory') }}
 						</NcActionButton>
+						<NcActionButton
+							:close-after-click="true"
+							@click="onRemoveAllDirectoriesClick">
+							<template #icon>
+								<DeleteIcon :size="20" />
+							</template>
+							{{ t('gpxpod', 'Remove all directories') }}
+						</NcActionButton>
 					</NcActions>
 				</template>
 			</NcAppNavigationSearch>
@@ -66,6 +74,7 @@
 <script>
 import FolderPlusIcon from 'vue-material-design-icons/FolderPlus.vue'
 import PlusIcon from 'vue-material-design-icons/Plus.vue'
+import DeleteIcon from 'vue-material-design-icons/Delete.vue'
 import CogIcon from 'vue-material-design-icons/Cog.vue'
 
 import NcActions from '@nextcloud/vue/components/NcActions'
@@ -96,6 +105,7 @@ export default {
 		PlusIcon,
 		CogIcon,
 		FolderPlusIcon,
+		DeleteIcon,
 	},
 
 	inject: ['isPublicPage'],
@@ -156,6 +166,9 @@ export default {
 	methods: {
 		showSettings() {
 			emit('show-settings')
+		},
+		onRemoveAllDirectoriesClick() {
+			emit('remove-all-directories')
 		},
 		updateAddMenuOpen(open) {
 			if (!open) {

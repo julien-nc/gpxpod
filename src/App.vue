@@ -78,6 +78,19 @@
 		<NcDialog v-model:open="showBlockedPopupDialog"
 			:name="t('cospend', 'Info')"
 			:message="t('cospend', 'Allow popups for this page in order to open the comparison tab/window.')" />
+		<NcDialog v-model:open="showRemoveAllDirectoriesDialog"
+			:name="t('gpxpod', 'Remove all directories')"
+			:message="removeAllDirectoriesMessage">
+			<template #actions>
+				<NcDialogButton
+					:label="t('gpxpod', 'Cancel')"
+					:callback="() => { showRemoveAllDirectoriesDialog = false }" />
+				<NcDialogButton
+					:label="t('gpxpod', 'Remove')"
+					variant="error"
+					:callback="removeAllDirectories" />
+			</template>
+		</NcDialog>
 	</NcContent>
 </template>
 
@@ -87,7 +100,7 @@ import FolderOffOutlineIcon from 'vue-material-design-icons/FolderOffOutline.vue
 import { generateUrl } from '@nextcloud/router'
 import { loadState } from '@nextcloud/initial-state'
 import axios from '@nextcloud/axios'
-import { showError } from '@nextcloud/dialogs'
+import { showError, showInfo, showSuccess } from '@nextcloud/dialogs'
 import { emit, subscribe, unsubscribe } from '@nextcloud/event-bus'
 import { useIsMobile } from '@nextcloud/vue/composables/useIsMobile'
 import debounce from 'debounce'
@@ -99,6 +112,7 @@ import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcContent from '@nextcloud/vue/components/NcContent'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
+import NcDialogButton from '@nextcloud/vue/components/NcDialogButton'
 
 import GpxpodSettingsDialog from './components/GpxpodSettingsDialog.vue'
 import GpxpodNavigation from './components/GpxpodNavigation.vue'
@@ -119,6 +133,7 @@ export default {
 		NcAppContent,
 		NcContent,
 		NcDialog,
+		NcDialogButton,
 		TrackList,
 		NcEmptyContent,
 		FolderOffOutlineIcon,
@@ -159,6 +174,7 @@ export default {
 			isEmbedded: false,
 			showDetails: true,
 			showBlockedPopupDialog: false,
+			showRemoveAllDirectoriesDialog: false,
 		}
 	},
 
@@ -167,6 +183,14 @@ export default {
 			return {
 				'--font-size': this.state.settings.fontScale + '%',
 			}
+		},
+		removeAllDirectoriesMessage() {
+			const count = Object.keys(this.state.directories).length
+			return n('gpxpod',
+				'This will remove the {n} directory currently displayed from the list. The files themselves are not touched, you can add them back later.',
+				'This will remove the {n} directories currently displayed from the list. The files themselves are not touched, you can add them back later.',
+				count,
+				{ n: count })
 		},
 		chartDisplayedDatasets() {
 			return getDisplayedChartDatasets(this.state.settings)
@@ -380,6 +404,7 @@ export default {
 		subscribe('directory-reload-reprocess', this.onDirectoryReloadReprocess)
 		subscribe('directory-sort-changed', this.onDirectorySortChanged)
 		subscribe('directory-remove', this.onDirectoryRemove)
+		subscribe('remove-all-directories', this.onRemoveAllDirectoriesClick)
 		subscribe('directory-details-click', this.onDirectoryDetailsClicked)
 		subscribe('directory-share-click', this.onDirectoryShareClicked)
 		subscribe('directory-hover-in', this.onDirectoryHoverIn)
@@ -419,6 +444,7 @@ export default {
 		unsubscribe('directory-reload-reprocess', this.onDirectoryReloadReprocess)
 		unsubscribe('directory-sort-changed', this.onDirectorySortChanged)
 		unsubscribe('directory-remove', this.onDirectoryRemove)
+		unsubscribe('remove-all-directories', this.onRemoveAllDirectoriesClick)
 		unsubscribe('directory-details-click', this.onDirectoryDetailsClicked)
 		unsubscribe('directory-share-click', this.onDirectoryShareClicked)
 		unsubscribe('directory-hover-in', this.onDirectoryHoverIn)
@@ -522,14 +548,48 @@ export default {
 			})
 		},
 		onDirectoryRemove(dirId) {
+			this.removeDirectory(dirId).then((ok) => {
+				if (!ok) {
+					showError(t('gpxpod', 'Failed to delete directory'))
+				}
+			})
+		},
+		async removeDirectory(dirId) {
 			const url = generateUrl('/apps/gpxpod/directories/{dirId}', { dirId })
-			axios.delete(url).then((response) => {
+			try {
+				await axios.delete(url)
 				delete this.state.directories[dirId]
 				this.hoveredTrack = null
-			}).catch((error) => {
+				return true
+			} catch (error) {
 				console.error(error)
-				showError(t('gpxpod', 'Failed to delete directory'))
-			})
+				return false
+			}
+		},
+		onRemoveAllDirectoriesClick() {
+			if (Object.keys(this.state.directories).length === 0) {
+				showInfo(t('gpxpod', 'No directory to remove'))
+				return
+			}
+			this.showRemoveAllDirectoriesDialog = true
+		},
+		async removeAllDirectories() {
+			this.showRemoveAllDirectoriesDialog = false
+			const dirIds = Object.keys(this.state.directories)
+			let failed = 0
+			for (const dirId of dirIds) {
+				const ok = await this.removeDirectory(dirId)
+				if (!ok) {
+					failed++
+				}
+			}
+			const removed = dirIds.length - failed
+			if (removed > 0) {
+				showSuccess(n('gpxpod', '{n} directory removed', '{n} directories removed', removed, { n: removed }))
+			}
+			if (failed > 0) {
+				showError(n('gpxpod', 'Failed to remove {n} directory', 'Failed to remove {n} directories', failed, { n: failed }))
+			}
 		},
 		onDirectoryZoom(dirId) {
 			const tracksArray = Object.values(this.state.directories[dirId].tracks)
