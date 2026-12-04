@@ -44,6 +44,7 @@ use OCP\Files\Folder;
 use OCP\Files\GenericFileException;
 use OCP\Files\InvalidPathException;
 use OCP\Files\IRootFolder;
+use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
 use OCP\IAppConfig;
@@ -243,6 +244,42 @@ class PageController extends Controller {
 	}
 
 	/**
+	 * Path of a node relative to the user folder, like paths are stored in the DB.
+	 * getInternalPath() cannot be used as it is relative to the underlying
+	 * storage root, not to the user folder (external mounts, group folders,
+	 * files shared to the user).
+	 * @param string $userId
+	 * @param Node $node
+	 * @return string
+	 * @throws NoUserException
+	 */
+	private function getUserRelativePath(string $userId, Node $node): string {
+		$userFolderPath = $this->root->getUserFolder($userId)->getPath();
+		$relativePath = str_replace($userFolderPath, '', $node->getPath());
+		$relativePath = str_replace('//', '/', $relativePath);
+		return $relativePath === '' ? '/' : $relativePath;
+	}
+
+	/**
+	 * Resolve a node of a share in the user folder of the user who shared it.
+	 * IShare::getNode() returns the node in the share owner's view, while DB
+	 * paths are stored relative to the folder of the user who opened the files
+	 * in gpxpod (the share initiator).
+	 * @param IShare $share
+	 * @param Node $node
+	 * @return Node
+	 * @throws NotFoundException when the share initiator has no access to the node
+	 */
+	private function getSharedByViewNode(IShare $share, Node $node): Node {
+		$sharedBy = $share->getSharedBy();
+		$nodes = $this->root->getUserFolder($sharedBy)->getById($node->getId());
+		if (empty($nodes)) {
+			throw new NotFoundException('Node not accessible by ' . $sharedBy);
+		}
+		return $nodes[0];
+	}
+
+	/**
 	 * @param IShare $share
 	 * @param string|null $password
 	 * @param string|null $path
@@ -257,9 +294,11 @@ class PageController extends Controller {
 	 * @throws AppConfigTypeConflictException
 	 */
 	private function getPublicTemplate(IShare $share, ?string $password, ?string $path, bool $embeded = false): TemplateResponse {
-		$shareOwner = $share->getShareOwner();
+		// the public page presents the data of the user who created the link,
+		// so their settings and tile servers apply
+		$sharedBy = $share->getSharedBy();
 		$adminMaptilerApiKey = $this->appConfig->getValueString(Application::APP_ID, 'maptiler_api_key', lazy: true);
-		$maptilerApiKey = $this->toolsService->getEncryptedUserValue($shareOwner, 'maptiler_api_key') ?: $adminMaptilerApiKey;
+		$maptilerApiKey = $this->toolsService->getEncryptedUserValue($sharedBy, 'maptiler_api_key') ?: $adminMaptilerApiKey;
 		$settings = [
 			'show_mouse_position_control' => '1',
 			'global_track_colorization' => '0',
@@ -268,7 +307,7 @@ class PageController extends Controller {
 		];
 		$settings = $this->getDefaultSettings($settings);
 
-		$userTileServers = $this->tileServerMapper->getTileServersOfUser($shareOwner);
+		$userTileServers = $this->tileServerMapper->getTileServersOfUser($sharedBy);
 		$adminTileServers = $this->tileServerMapper->getTileServersOfUser(null);
 		$extraTileServers = array_merge($userTileServers, $adminTileServers);
 		$settings['extra_tile_servers'] = $extraTileServers;
@@ -282,11 +321,16 @@ class PageController extends Controller {
 			$state['sharePassword'] = $password;
 		}
 
-		$shareNode = $share->getNode();
 		$attributes = $share->getAttributes();
 		$state['shareDownloadAllowed'] = ($attributes?->getAttribute('permissions', 'download') !== false)
 			&& !$share->getHideDownload();
 		$state['shareRootPath'] = null;
+
+		try {
+			$shareNode = $this->getSharedByViewNode($share, $share->getNode());
+		} catch (NotFoundException $e) {
+			return $this->getDoesNotExistErrorPage();
+		}
 		if ($shareNode instanceof File) {
 			$state['shareTargetType'] = 'file';
 			try {
@@ -310,15 +354,14 @@ class PageController extends Controller {
 			}
 			$targetNode = $shareNode;
 		} elseif ($shareNode instanceof Folder) {
-			$state['shareRootPath'] = preg_replace('/^files/', '', $shareNode->getInternalPath());
+			$state['shareRootPath'] = $this->getUserRelativePath($sharedBy, $shareNode);
 			if ($path === null) {
 				$state['shareTargetType'] = 'folder';
 
 				// pictures
-				$directoryPath = preg_replace('/^files/', '', $shareNode->getInternalPath());
-				// TODO clarify the use of shareOwner or sharedBy
-				$dbDir = $this->directoryMapper->getDirectoryOfUserByPath($directoryPath, $shareOwner);
-				$picturesArray = $this->processService->getGeoPicsFromFolder($shareOwner, $directoryPath, $dbDir->getId(), false);
+				$directoryPath = $this->getUserRelativePath($sharedBy, $shareNode);
+				$dbDir = $this->directoryMapper->getDirectoryOfUserByPath($directoryPath, $sharedBy);
+				$picturesArray = $this->processService->getGeoPicsFromFolder($sharedBy, $directoryPath, $dbDir->getId(), false);
 				$picturesArray = array_map(static function (array $pic) {
 					unset($pic['directory_id']);
 					$pic['path'] = '/' . basename($pic['path']);
@@ -481,7 +524,7 @@ class PageController extends Controller {
 	 */
 	private function getPublicDirectoryTracks(IShare $share, Folder $sharedDir): array {
 		$sharedBy = $share->getSharedBy();
-		$directoryPath = preg_replace('/^files/', '', $sharedDir->getInternalPath());
+		$directoryPath = $this->getUserRelativePath($sharedBy, $sharedDir);
 		//		try {
 		$dbDir = $this->directoryMapper->getDirectoryOfUserByPath($directoryPath, $sharedBy);
 		//		} catch (\OCP\DB\Exception | DoesNotExistException $e) {
@@ -564,12 +607,24 @@ class PageController extends Controller {
 			return new DataResponse('d', Http::STATUS_NOT_FOUND);
 		}
 
-		$sharedDirPath = preg_replace('/^files/', '', $share->getNode()->getInternalPath());
-		// 2 ways it's correct:
-		// - the dir pointed by the share is the track dir
-		// - the dir pointed by the share is a parent of the track dir
-		if ($dbDir->getPath() !== $sharedDirPath && !str_starts_with($dbDir->getPath(), $sharedDirPath)) {
+		try {
+			$sharedNode = $this->getSharedByViewNode($share, $share->getNode());
+		} catch (NotFoundException $e) {
 			return new DataResponse('s', Http::STATUS_NOT_FOUND);
+		}
+		$sharedPath = $this->getUserRelativePath($sharedBy, $sharedNode);
+		if ($sharedNode instanceof File) {
+			// the shared file must be the requested track
+			if ($dbTrack->getTrackpath() !== $sharedPath) {
+				return new DataResponse('s', Http::STATUS_NOT_FOUND);
+			}
+		} else {
+			// 2 ways it's correct:
+			// - the dir pointed by the share is the track dir
+			// - the dir pointed by the share is a parent of the track dir
+			if ($dbDir->getPath() !== $sharedPath && !str_starts_with($dbDir->getPath(), $sharedPath)) {
+				return new DataResponse('s', Http::STATUS_NOT_FOUND);
+			}
 		}
 
 		$userFolder = $this->root->getUserFolder($sharedBy);
@@ -603,7 +658,7 @@ class PageController extends Controller {
 	 */
 	private function getPublicTrack(IShare $share, File $trackFile): array {
 		$sharedBy = $share->getSharedBy();
-		$trackPath = preg_replace('/^files/', '', $trackFile->getInternalPath());
+		$trackPath = $this->getUserRelativePath($sharedBy, $trackFile);
 		//		try {
 		$tracks = $this->trackMapper->getTracksOfUserByPath($sharedBy, $trackPath);
 		//		} catch (DoesNotExistException $e) {
