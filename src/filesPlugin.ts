@@ -7,6 +7,7 @@ import { generateUrl } from '@nextcloud/router'
 import { loadState } from '@nextcloud/initial-state'
 import { registerFileAction, Permission, FileType, DefaultType } from '@nextcloud/files'
 import type { IFileAction, INode } from '@nextcloud/files'
+import { CONVERTIBLE_EXTENSIONS } from './constants.js'
 import GpxPodIcon from '../img/app_black.svg?raw'
 
 type GenericObject<T> = {
@@ -118,11 +119,13 @@ const viewFileAction: IFileAction = {
 	id: 'viewFileGpxPod',
 	displayName: () => t('gpxpod', 'View in GpxPod'),
 	enabled({ nodes, view }) {
+		const isSupportedTrack = (node: INode) => node.basename.toLowerCase().endsWith('.gpx')
+			|| CONVERTIBLE_EXTENSIONS.some((ext) => node.basename.toLowerCase().endsWith(ext))
 		return !OCA.GpxPod.actionIgnoreLists.includes(view.id)
 			&& nodes.length > 0
 			&& !nodes.some(({ permissions }) => (permissions & Permission.READ) === 0)
 			&& !nodes.some(({ type }) => type !== FileType.File)
-			&& !nodes.some(({ mime }) => mime !== 'application/gpx+xml')
+			&& nodes.every(isSupportedTrack)
 	},
 	iconSvgInline: () => GpxPodIcon,
 	async exec({ nodes }) {

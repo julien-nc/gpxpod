@@ -105,7 +105,7 @@ import { emit, subscribe, unsubscribe } from '@nextcloud/event-bus'
 import { useIsMobile } from '@nextcloud/vue/composables/useIsMobile'
 import debounce from 'debounce'
 
-import { COLOR_CRITERIAS, PUBLIC_LINK_SETTING_KEYS } from './constants.js'
+import { COLOR_CRITERIAS, PUBLIC_LINK_SETTING_KEYS, CONVERTIBLE_EXTENSIONS } from './constants.js'
 import { getDisplayedChartDatasets } from './utils.js'
 
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
@@ -366,6 +366,15 @@ export default {
 		} else {
 			this.dirGetParam = urlParams.get('dir')
 			this.fileGetParam = urlParams.get('file')
+			if (this.fileGetParam) {
+				// tracks are named after the converted gpx file, not the original one
+				// (a .fit file is displayed as its .gpx conversion), so match on the gpx name
+				const lowerName = this.fileGetParam.toLowerCase()
+				const matchedExt = CONVERTIBLE_EXTENSIONS.find((ext) => lowerName.endsWith(ext))
+				if (matchedExt) {
+					this.fileGetParam = this.fileGetParam.slice(0, -matchedExt.length) + '.gpx'
+				}
+			}
 
 			// load directories
 			Object.values(this.state.directories).forEach((directory) => {

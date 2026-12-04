@@ -12,6 +12,10 @@ export const PUBLIC_LINK_SETTING_KEYS = [
 	'line_opacity',
 ]
 
+// file extensions that gpxpod converts to gpx server-side
+// (same list as ConversionService::fileExtToGpsbabelFormat, minus .gpx and .jpg)
+export const CONVERTIBLE_EXTENSIONS = ['.kml', '.kmz', '.tcx', '.igc', '.fit']
+
 export const TRACK_SORT_ORDER = {
 	name: {
 		value: 0,
