@@ -311,7 +311,9 @@ export function formatExtensionKey(key) {
 				? t('gpxpod', 'Temperature')
 				: key === 'distance'
 					? t('gpxpod', 'Traveled distance (device)')
-					: key
+					: key === 'watts'
+						? t('gpxpod', 'Power (watts)')
+						: key
 }
 
 export function formatExtensionValue(key, value, unit = 'metric') {
@@ -323,7 +325,9 @@ export function formatExtensionValue(key, value, unit = 'metric') {
 				? value + '°'
 				: key === 'distance'
 					? metersToDistance(parseFloat(value) * 1000, unit)
-					: value
+					: key === 'watts'
+						? value + ' W'
+						: value
 }
 
 export function sortTracks(tracks, sortOrder, sortAscending = true) {

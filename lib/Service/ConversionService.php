@@ -32,6 +32,16 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 
 class ConversionService {
 
+	/**
+	 * gpxtpx:TrackPointExtension children supported by phpGPX's TrackPointExtensionParser.
+	 * Any other gpxtpx child is silently dropped by the library, so sanitizeGpxExtensions()
+	 * moves those up to the trkpt <extensions> node (without the gpxtpx namespace) to keep
+	 * them in the generic "unsupported" extensions.
+	 */
+	private const PHPGPX_SUPPORTED_TRACKPOINT_EXTENSIONS = [
+		'atemp', 'wtemp', 'depth', 'hr', 'cad', 'speed', 'course', 'bearing',
+	];
+
 	public const FIT_EXTENSIONS = [
 		'heart_rate',
 		'distance',
@@ -82,15 +92,23 @@ class ConversionService {
 							foreach ($ext->childNodes as $gpxtpxExt) {
 								if ($gpxtpxExt->prefix !== 'gpxtpx') {
 									$nodesToPushUp[] = $gpxtpxExt;
+								} elseif (!in_array($gpxtpxExt->localName, self::PHPGPX_SUPPORTED_TRACKPOINT_EXTENSIONS, true)) {
+									$nodesToPushUp[] = $gpxtpxExt;
 								}
 							}
 							foreach ($nodesToPushUp as $node) {
-								$removed = $ext->removeChild($node);
-								// this keeps the prefix
-								$extensionsNode->appendChild($removed);
-								//								$extensionsNode->appendChild(
-								//									$dom->createElement($removed->localName, $removed->nodeValue)
-								//								);
+								if ($node->prefix === 'gpxtpx') {
+									// keep the value but drop the namespace so phpGPX
+									// stores it in the generic "unsupported" extensions
+									$ext->removeChild($node);
+									$extensionsNode->appendChild(
+										$dom->createElementNS($extensionsNode->namespaceURI, $node->localName, $node->nodeValue)
+									);
+								} else {
+									$removed = $ext->removeChild($node);
+									// this keeps the prefix
+									$extensionsNode->appendChild($removed);
+								}
 							}
 						}
 					}
@@ -108,9 +126,6 @@ class ConversionService {
 								$removed = $ext->removeChild($node);
 								// this keeps the prefix
 								$extensionsNode->appendChild($removed);
-								//								$extensionsNode->appendChild(
-								//									$dom->createElement($removed->localName, $removed->nodeValue)
-								//								);
 							}
 							// if we removed every sub extension in this extension, delete it
 							if (count($nodesToPushUp) > 0 && count($ext->childNodes) === 0) {
