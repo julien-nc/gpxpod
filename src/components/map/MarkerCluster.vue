@@ -345,6 +345,7 @@ export default {
 			this.hoverPopup = new Popup({
 				offset: [0, -35],
 				maxWidth: '240px',
+				className: 'transparent',
 				closeButton: false,
 				closeOnClick: true,
 				closeOnMove: true,
