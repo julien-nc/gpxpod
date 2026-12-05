@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gpxpod\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-05 01:00+0100\n"
-"PO-Revision-Date: 2026-12-05 00:05\n"
+"POT-Creation-Date: 2026-12-05 01:24+0100\n"
+"PO-Revision-Date: 2026-12-05 00:25\n"
 "Last-Translator: \n"
 "Language-Team: French\n"
 "Language: fr_FR\n"
@@ -76,8 +76,8 @@ msgstr ""
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:94
 msgid "This will remove the {n} directory currently displayed from the list. The files themselves are not touched, you can add them back later."
 msgid_plural "This will remove the {n} directories currently displayed from the list. The files themselves are not touched, you can add them back later."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ceci supprimera le répertoire actuellement affiché de la liste. Les fichiers eux-mêmes ne sont pas touchés, vous pourrez les ajouter à nouveau plus tard."
+msgstr[1] "Cela supprimera les {n} répertoires actuellement affichés dans la liste. Les fichiers eux-mêmes ne sont pas touchés, vous pourrez les ajouter à nouveau plus tard."
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:437
 #: /home/julien/html/dev/server/apps-extra/gpxpod/src/filesPlugin.ts:49
@@ -95,19 +95,19 @@ msgstr "Échec de la suppression du répertoire"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:484
 msgid "No directory to remove"
-msgstr ""
+msgstr "Aucun répertoire à supprimer"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:501
 msgid "{n} directory removed"
 msgid_plural "{n} directories removed"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{n} répertoire supprimé"
+msgstr[1] "{n} répertoires supprimés"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:504
 msgid "Failed to remove {n} directory"
 msgid_plural "Failed to remove {n} directories"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Impossible de supprimer {n} répertoire"
+msgstr[1] "Impossible de supprimer {n} répertoires"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:686
 msgid "Failed to load tracks information"
@@ -168,17 +168,17 @@ msgstr "Autoriser les popups pour cette page afin d'ouvrir l'onglet de comparais
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1028
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1840
 msgid "Remove all directories"
-msgstr ""
+msgstr "Supprimer tous les répertoires"
 
 #. TRANSLATORS src/App.vue:86
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1030
 msgid "Cancel"
-msgstr ""
+msgstr "Annuler"
 
 #. TRANSLATORS src/App.vue:89
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1032
 msgid "Remove"
-msgstr ""
+msgstr "Retirer"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1227
 msgid "You can create an API key on {maptilerLink}"
@@ -220,33 +220,33 @@ msgstr "ma-cle-api"
 #. TRANSLATORS src/components/AdminSettings.vue:33
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1352
 msgid "Terrain elevation source. If the current map style already provides elevation tiles, they are used. Otherwise, you can define a custom terrain tile server below. It can be a URL template for terrarium-encoded tiles or a tiles.json URL (its encoding will be honored). When no API key and no custom server are defined, public Mapzen Terrarium tiles are used. Requests are proxied via Nextcloud when the corresponding option is enabled."
-msgstr ""
+msgstr "Source d'altitude du terrain. Si le style de carte actuel fournit déjà des tuiles d'altitude, elles sont utilisées. Sinon, vous pouvez définir un serveur de tuiles terrain personnalisé ci-dessous. Il peut s'agir d'un modèle d'URL pour les tuiles ou les tuiles encodées en terrarium. son URL (son encodage sera honoré). Quand aucune clé API et aucun serveur personnalisé n'est défini, les tuiles Terrarium Mapzen publiques sont utilisées. Les requêtes sont proxiées via Nextcloud lorsque l'option correspondante est activée."
 
 #. TRANSLATORS src/components/AdminSettings.vue:37
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1354
 msgid "Custom terrain tile server URL"
-msgstr ""
+msgstr "URL du serveur de tuiles terrain personnalisées"
 
 #. TRANSLATORS src/components/AdminSettings.vue:38
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1356
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1364
 msgid "For example: {example}"
-msgstr ""
+msgstr "Par exemple : {example}"
 
 #. TRANSLATORS src/components/AdminSettings.vue:48
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1358
 msgid "The URL can be a tile template like {terrariumExample} or a tiles.json URL like {jsonExample}."
-msgstr ""
+msgstr "L'URL peut être un modèle de tuile comme {terrariumExample} ou une URL tiles.json comme {jsonExample}."
 
 #. TRANSLATORS src/components/AdminSettings.vue:54
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1360
 msgid "GpxPod uses Nominatim by default. As an alternative, you can use Photon by setting the following setting to the API URL of a Photon instance."
-msgstr ""
+msgstr "GpxPod utilise Nominatim par défaut. Comme alternative, vous pouvez utiliser Photon en définissant le paramètre suivant à l'URL de l'API d'une instance Photon."
 
 #. TRANSLATORS src/components/AdminSettings.vue:58
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1362
 msgid "Photon geocoder API URL"
-msgstr ""
+msgstr "URL de l'API de géocodeur Photon"
 
 #. TRANSLATORS src/components/AdminSettings.vue:69
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1366
@@ -484,7 +484,7 @@ msgstr "Afficher les coordonnées de la position de la souris dans le coin infé
 #. TRANSLATORS src/components/GpxpodSettingsDialog.vue:77
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:2040
 msgid "Display the sky in the map"
-msgstr ""
+msgstr "Afficher le ciel dans la carte"
 
 #. TRANSLATORS src/components/GpxpodSettingsDialog.vue:85
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:2042
@@ -504,7 +504,7 @@ msgstr "Dessiner des flèches de direction sur les lignes"
 #. TRANSLATORS src/components/GpxpodSettingsDialog.vue:109
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:2048
 msgid "Require holding the SHIFT key to zoom charts with the mouse wheel"
-msgstr ""
+msgstr "Nécessiter la touche SHIFT pour zoomer sur les graphiques avec la molette de la souris"
 
 #. TRANSLATORS src/components/GpxpodSettingsDialog.vue:115
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:2050
@@ -540,7 +540,7 @@ msgstr "Opacité de ligne de trace"
 #. TRANSLATORS src/components/GpxpodSettingsDialog.vue:214
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:2066
 msgid "Track tooltip opacity"
-msgstr ""
+msgstr "Opacité de l'info-bulle de suivi"
 
 #. TRANSLATORS src/components/GpxpodSettingsDialog.vue:239
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:2070
@@ -930,7 +930,7 @@ msgstr "Attribution"
 #. TRANSLATORS src/components/TileServerAddForm.vue:94
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:2916
 msgid "Map data from…"
-msgstr ""
+msgstr "Données cartographiques de…"
 
 #. TRANSLATORS src/components/TileServerItem.vue:50
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:3025
@@ -1045,7 +1045,7 @@ msgstr "Vous pouvez zoomer sur le graphique en maintenant la touche SHIFT enfonc
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:3882
 msgid "You can zoom on the chart by using the mouse wheel. You can then pan the chart by dragging it with the mouse."
-msgstr ""
+msgstr "Vous pouvez zoomer sur le graphique en utilisant la molette de la souris. Vous pouvez ensuite faire un panoramique en le faisant glisser avec la souris."
 
 #. TRANSLATORS src/components/TrackChartsSidebarTab.vue:20
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:3906
@@ -1149,7 +1149,7 @@ msgstr "Annuler la suppression"
 #. TRANSLATORS src/components/TrackListItem.vue:89
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:4398
 msgid "Display chart below the map"
-msgstr ""
+msgstr "Afficher le graphique sous la carte"
 
 #. TRANSLATORS src/components/TrackSidebar.vue:43
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:4496
@@ -1189,7 +1189,7 @@ msgstr "Distance"
 #. TRANSLATORS src/components/comparison/ComparisonNavigation.vue:46
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:4630
 msgid "Processing error"
-msgstr ""
+msgstr "Erreur de traitement"
 
 #. TRANSLATORS src/components/comparison/ComparisonNavigation.vue:57
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:4632
@@ -1294,22 +1294,22 @@ msgstr "Impossible de couper la piste"
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:6096
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:6098
 msgid "Hide chart"
-msgstr ""
+msgstr "Masquer le graphique"
 
 #. TRANSLATORS src/components/map/MaplibreMap.vue:35
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:6100
 msgid "WebGL is not available"
-msgstr ""
+msgstr "WebGL n'est pas disponible"
 
 #. TRANSLATORS src/components/map/MaplibreMap.vue:40
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:6102
 msgid "The map needs WebGL to be rendered but it is disabled in your browser or not supported by your hardware."
-msgstr ""
+msgstr "La carte a besoin de WebGL pour être affichée mais c'est désactivé dans votre navigateur ou non pris en charge par votre matériel."
 
 #. TRANSLATORS src/components/map/MaplibreMap.vue:41
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:6104
 msgid "Enable WebGL (hardware acceleration) or allow it for this website to display the map."
-msgstr ""
+msgstr "Activez WebGL (accélération matérielle) ou autorisez-le sur ce site Web pour afficher la carte."
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:6393
 msgid "Start"
@@ -1349,17 +1349,9 @@ msgstr "Point de repère"
 msgid "ESRI topo with relief"
 msgstr "ESRI topo avec relief"
 
-#: /home/julien/html/dev/server/apps-extra/gpxpod/src/tileServers.js:190
-msgid "Stadia Alidade satellite"
-msgstr "Stadia Alidade satellite"
-
 #: /home/julien/html/dev/server/apps-extra/gpxpod/src/tileServers.js:226
 msgid "WaterColor"
 msgstr "Aquarelle"
-
-#: /home/julien/html/dev/server/apps-extra/gpxpod/src/tileServers.js:272
-msgid "OpenFreeMap Liberty"
-msgstr ""
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/src/tileServers.js:285
 msgid "Streets"
@@ -1403,7 +1395,7 @@ msgstr "Distance parcourue (appareil)"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/src/utils.js:315
 msgid "Power (watts)"
-msgstr ""
+msgstr "Puissance (watts)"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/src/utils.js:323
 msgid "bpm"
