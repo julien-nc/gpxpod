@@ -4,12 +4,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## Unreleased
+## 8.7.0 – 2026-12-05
 
 ### Added
 
 - Use the raster-dem source of the current map style for 3D terrain when available, allow the admin to define a custom terrain tile server and fall back on public Mapzen Terrarium tiles when no MapTiler API key is set @julien-nc [#66](https://github.com/julien-nc/gpxpod/issues/66)
 - Proxy terrain tile requests (custom terrain tile server and public fallback) via Nextcloud when the proxy admin option is enabled, so the configured URL never reaches users' browsers @julien-nc
+- Open convertible track files (kml, kmz, tcx, igc, fit) in gpxpod from the Files app, not only gpx files @julien-nc
+- Support gpxtpx:watts power values in the chart extension dropdown, color criteria and point popups @julien-nc [#80](https://github.com/julien-nc/gpxpod/issues/80)
+- Add a "Remove all directories" action in the directory management menu @julien-nc [#95](https://github.com/julien-nc/gpxpod/issues/95)
+- Add a setting to choose if SHIFT is required to zoom charts @julien-nc [#86](https://github.com/julien-nc/gpxpod/issues/86)
+- Add a track context menu item to display a chart on the map, following the options and datasets selected in the sidebar @julien-nc
+- Add traveled distance in the tooltips @julien-nc
+- Add distance and area measurement on the map with the maplibre-gl-terradraw plugin @julien-nc
+- Show the camera heading as an arrow around geotagged photo markers @julien-nc
+- Detect missing WebGL support and display a hint to the user @julien-nc [#49](https://github.com/julien-nc/gpxpod/issues/49)
+
+### Changed
+
+- Update npm and composer packages and translations @julien-nc
+
+### Fixed
+
+- Update the track item icon immediately when a track is enabled from the nav item or the track list @julien-nc
+- Make the track marker hover popup transparent like other popups @julien-nc
+- Respect the distance unit setting in the waypoint popup altitude @julien-nc
+- Look up the popup blocker dialog strings in the gpxpod translation domain @julien-nc
+- Keep millisecond time precision so speeds are correct on high frequency tracks, existing tracks need to be reprocessed @julien-nc [#94](https://github.com/julien-nc/gpxpod/issues/94)
+- Resolve shared paths in the share initiator's view so public share pages work with external storage, group folders and files shared to the initiator @julien-nc [#41](https://github.com/julien-nc/gpxpod/issues/41) [#37](https://github.com/julien-nc/gpxpod/issues/37)
+- Survive clear-text or malformed stored MapTiler API keys instead of crashing @julien-nc [#70](https://github.com/julien-nc/gpxpod/issues/70)
+- Show all pictures located at the same spot as a cluster with a gallery popup so none of them is hidden @julien-nc
+- Keep photo heading arrows aligned with the map bearing @julien-nc
+- Get full-precision coordinates in the Imagick EXIF fallback @julien-nc
+- Survive comparison errors and missing files in comparison links instead of showing a blank or 500 page @julien-nc
+- Show comparison processing errors as persistent note cards instead of toasts @julien-nc
+- Always respect the proxy map tiles admin setting in the comparison page @julien-nc
+- Show the MapTiler logo only when a MapTiler server is used and fix the attribution button style @julien-nc
+- Stop making lines thicker when hovering on the track, this is buggy when terrain is enabled @julien-nc
+- Fix empty line before cut buttons in chart click tooltips @julien-nc
 
 ## 8.6.1 – 2026-11-13
 
