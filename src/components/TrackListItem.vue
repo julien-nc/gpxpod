@@ -28,9 +28,9 @@
 		<template #indicator>
 			<CursorMoveIcon v-if="isDragged" :size="20" class="icon-move" />
 		</template>
-		<template v-if="track.isEnabled || track.loading" #icon>
+		<template #icon>
 			<NcLoadingIcon v-if="track.loading" />
-			<NcColorPicker v-else
+			<NcColorPicker v-else-if="track.isEnabled"
 				class="app-navigation-entry-bullet-wrapper"
 				:model-value="track.color"
 				@update:model-value="updateColor">

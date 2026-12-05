@@ -21,8 +21,9 @@
 		@dragstart="onDragStart"
 		@dragend="onDragEnd"
 		@click="onClick">
-		<template v-if="track.isEnabled" #icon>
+		<template #icon>
 			<NcColorPicker
+				v-if="track.isEnabled"
 				class="app-navigation-entry-bullet-wrapper"
 				:model-value="track.color"
 				@update:model-value="updateColor">
