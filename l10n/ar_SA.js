@@ -11,9 +11,6 @@ OC.L10N.register(
     "Bad HTTP method" : "طريقة HTTP غير صحيحة",
     "Bad credentials" : "معلومات الدخول غير صحيحة",
     "GpxPod" : "GpxPod",
-    "No selected directory" : "لم يتم اختيار مجلد",
-    "Info" : "المعلومات",
-    "Allow popups for this page in order to open the comparison tab/window." : "السماح بالنوافذ المنبثقة لهذه الصفحة من أجل فتح علامة التبويب / النافذة للمقارنة.",
     "Failed to add directory" : "فشل في إضافة المجلد",
     "Failed to add directory recursively" : "فشل في إضافة المجلد ومجلداته الفرعية",
     "Failed to delete directory" : "فشل في حذف المجلد",
@@ -24,6 +21,9 @@ OC.L10N.register(
     "Failed to delete tracks" : "فشل في حذف المسارات",
     "Failed to save settings" : "فشل في حفظ الإعدادات",
     "Failed to delete tile server" : "تعذّر حذف خادم الخرائط التجزيئية",
-    "Failed to add tile server" : "تعذّر إضافة خادم الخرائط التجزيئي"
+    "Failed to add tile server" : "تعذّر إضافة خادم الخرائط التجزيئي",
+    "No selected directory" : "لم يتم اختيار مجلد",
+    "Info" : "المعلومات",
+    "Allow popups for this page in order to open the comparison tab/window." : "السماح بالنوافذ المنبثقة لهذه الصفحة من أجل فتح علامة التبويب / النافذة للمقارنة."
 },
 "nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);");
