@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Nextcloud 3.14159\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-05 01:00+0100\n"
+"POT-Creation-Date: 2026-12-05 01:24+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1390,16 +1390,8 @@ msgstr ""
 msgid "ESRI topo with relief"
 msgstr ""
 
-#: /home/julien/html/dev/server/apps-extra/gpxpod/src/tileServers.js:190
-msgid "Stadia Alidade satellite"
-msgstr ""
-
 #: /home/julien/html/dev/server/apps-extra/gpxpod/src/tileServers.js:226
 msgid "WaterColor"
-msgstr ""
-
-#: /home/julien/html/dev/server/apps-extra/gpxpod/src/tileServers.js:272
-msgid "OpenFreeMap Liberty"
 msgstr ""
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/src/tileServers.js:285

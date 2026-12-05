@@ -187,7 +187,7 @@ export function getRasterTileServers(apiKey, proxy = true) {
 			maxzoom: 19,
 		},
 		stadiaSat: {
-			title: t('gpxpod', 'Stadia Alidade satellite'),
+			'Stadia Alidade satellite',
 			iconComponent: SatelliteVariantIcon,
 			order: 20,
 			version: 8,
@@ -269,7 +269,7 @@ export function getRasterTileServers(apiKey, proxy = true) {
 export function getOpenFreeMapStyles(proxy = true) {
 	return {
 		openfreemapLiberty: {
-			title: t('gpxpod', 'OpenFreeMap Liberty'),
+			title: 'OpenFreeMap Liberty',
 			iconComponent: MapOutlineIcon,
 			order: 0,
 			uri: proxy
