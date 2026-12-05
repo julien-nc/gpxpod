@@ -187,7 +187,7 @@ export function getRasterTileServers(apiKey, proxy = true) {
 			maxzoom: 19,
 		},
 		stadiaSat: {
-			'Stadia Alidade satellite',
+			title: 'Stadia Alidade satellite',
 			iconComponent: SatelliteVariantIcon,
 			order: 20,
 			version: 8,
