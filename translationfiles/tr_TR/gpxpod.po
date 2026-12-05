@@ -2,8 +2,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gpxpod\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
-"POT-Creation-Date: 2026-12-05 01:00+0100\n"
-"PO-Revision-Date: 2026-12-05 00:06\n"
+"POT-Creation-Date: 2026-12-05 01:24+0100\n"
+"PO-Revision-Date: 2026-12-05 00:25\n"
 "Last-Translator: \n"
 "Language-Team: Turkish\n"
 "Language: tr_TR\n"
@@ -1349,16 +1349,8 @@ msgstr ""
 msgid "ESRI topo with relief"
 msgstr ""
 
-#: /home/julien/html/dev/server/apps-extra/gpxpod/src/tileServers.js:190
-msgid "Stadia Alidade satellite"
-msgstr ""
-
 #: /home/julien/html/dev/server/apps-extra/gpxpod/src/tileServers.js:226
 msgid "WaterColor"
-msgstr ""
-
-#: /home/julien/html/dev/server/apps-extra/gpxpod/src/tileServers.js:272
-msgid "OpenFreeMap Liberty"
 msgstr ""
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/src/tileServers.js:285
