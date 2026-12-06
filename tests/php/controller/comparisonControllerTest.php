@@ -37,6 +37,7 @@ class ComparisonControllerTest extends TestCase {
 	private ComparisonController $comparisonController;
 
 	public static function setUpBeforeClass(): void {
+		parent::setUpBeforeClass();
 		$app = new Application();
 		$c = $app->getContainer();
 

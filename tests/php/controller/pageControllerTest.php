@@ -56,6 +56,7 @@ class PageControllerTest extends TestCase {
 	private UtilsController $utilsController;
 
 	public static function setUpBeforeClass(): void {
+		parent::setUpBeforeClass();
 		$app = new Application();
 		$c = $app->getContainer();
 
