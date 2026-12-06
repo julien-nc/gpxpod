@@ -73,7 +73,7 @@ class ComparisonControllerTest extends TestCase {
 	protected function tearDown(): void {
 		$_GET = [];
 		$userFolder = $this->container->get(IRootFolder::class)->getUserFolder('test');
-		foreach (['testFile1.gpx', 'testFile4.gpx', 'testFile7.gpx'] as $name) {
+		foreach (['testFile1.gpx', 'testFile2.gpx', 'testFile4MissingData.gpx', 'testFile7Empty.gpx', 'testFile9SinglePoint.gpx'] as $name) {
 			if ($userFolder->nodeExists($name)) {
 				$userFolder->get($name)->delete();
 			}
@@ -170,5 +170,108 @@ class ComparisonControllerTest extends TestCase {
 		);
 		$this->assertIsArray($settings);
 		$this->assertFalse($settings['proxy_osm']);
+	}
+
+	private function getDecodedState(string $key): mixed {
+		return json_decode(
+			$this->container->get(IInitialStateService::class)->getInitialStates()['gpxpod-' . $key],
+			true
+		);
+	}
+
+	public function testComparePageWithTracksWithoutTime(): void {
+		$this->createTestFiles(['testFile4MissingData.gpx', 'testFile9SinglePoint.gpx']);
+
+		// points without <time> (or a single valid point) make the pair
+		// impossible to compare: the page must not crash and must explain why
+		$_GET = [
+			'path1' => 'testFile4MissingData.gpx',
+			'path2' => 'testFile9SinglePoint.gpx',
+		];
+
+		$resp = $this->comparisonController->comparePageGet();
+
+		$this->assertInstanceOf(TemplateResponse::class, $resp);
+		$this->assertEquals(200, $resp->getStatus());
+
+		$errors = $this->getDecodedState('process_errors');
+		$this->assertIsArray($errors);
+		$this->assertCount(1, $errors);
+		$this->assertStringContainsString('testFile4MissingData.gpx', $errors[0]);
+		$this->assertStringContainsStringIgnoringCase('not enough valid track points', $errors[0]);
+
+		// no comparison result is produced for the pair
+		$geojsons = $this->getDecodedState('geojsons');
+		$this->assertIsArray($geojsons);
+		$this->assertSame([], $geojsons['testFile4MissingData.gpx']);
+		$this->assertSame([], $geojsons['testFile9SinglePoint.gpx']);
+	}
+
+	public function testComparePageWithSinglePointTrackAgainstGoodTrack(): void {
+		$this->createTestFiles(['testFile1.gpx', 'testFile9SinglePoint.gpx']);
+
+		// a single valid point is not enough to compare
+		$_GET = [
+			'path1' => 'testFile1.gpx',
+			'path2' => 'testFile9SinglePoint.gpx',
+		];
+
+		$resp = $this->comparisonController->comparePageGet();
+
+		$this->assertInstanceOf(TemplateResponse::class, $resp);
+		$this->assertEquals(200, $resp->getStatus());
+
+		$errors = $this->getDecodedState('process_errors');
+		$this->assertIsArray($errors);
+		$this->assertCount(1, $errors);
+		$this->assertStringContainsString('testFile9SinglePoint.gpx', $errors[0]);
+		$this->assertStringContainsStringIgnoringCase('not enough valid track points', $errors[0]);
+	}
+
+	public function testComparePageWithGoodTracksAndTrackWithoutTime(): void {
+		$this->createTestFiles(['testFile1.gpx', 'testFile2.gpx', 'testFile4MissingData.gpx']);
+
+		// the good tracks are still compared against each other,
+		// the track without time only generates an error
+		$_GET = [
+			'path1' => 'testFile1.gpx',
+			'path2' => 'testFile2.gpx',
+			'path3' => 'testFile4MissingData.gpx',
+		];
+
+		$resp = $this->comparisonController->comparePageGet();
+
+		$this->assertInstanceOf(TemplateResponse::class, $resp);
+		$this->assertEquals(200, $resp->getStatus());
+
+		$errors = $this->getDecodedState('process_errors');
+		$this->assertIsArray($errors);
+		$this->assertNotEmpty($errors);
+		$this->assertStringContainsString('testFile4MissingData.gpx', $errors[0]);
+
+		// no feature with null properties or empty coordinates
+		// may be provided to the frontend, it crashes on those
+		$geojsons = $this->getDecodedState('geojsons');
+		$this->assertIsArray($geojsons);
+		$this->assertArrayHasKey('testFile1.gpx', $geojsons);
+		$this->assertArrayHasKey('testFile2.gpx', $geojsons);
+		$this->assertSame([], $geojsons['testFile4MissingData.gpx']);
+		$this->assertCount(3, $geojsons);
+		$goodPairs = [
+			'testFile1.gpx' => 'testFile2.gpx',
+			'testFile2.gpx' => 'testFile1.gpx',
+		];
+		foreach ($goodPairs as $name => $other) {
+			$pairs = $geojsons[$name];
+			$this->assertCount(1, $pairs, 'only the comparison with the other good track is provided');
+			$this->assertArrayHasKey($other, $pairs);
+			$fc = $pairs[$other];
+			$this->assertIsArray($fc);
+			$this->assertArrayHasKey('features', $fc);
+			foreach ($fc['features'] as $feature) {
+				$this->assertNotNull($feature['properties']);
+				$this->assertNotEmpty($feature['geometry']['coordinates']);
+			}
+		}
 	}
 }

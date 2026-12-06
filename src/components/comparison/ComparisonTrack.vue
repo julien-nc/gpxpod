@@ -77,7 +77,7 @@ export default {
 			// use short point list for hovered track when we don't have the data yet
 			const result = {
 				type: 'FeatureCollection',
-				features: this.geojson.features.map(f => {
+				features: (this.geojson.features ?? []).map(f => {
 					return {
 						...f,
 						properties: {
@@ -121,7 +121,7 @@ export default {
 
 	methods: {
 		getFeatureColor(feature, criteria) {
-			const props = feature.properties
+			const props = feature.properties ?? {}
 			if (criteria === 'time') {
 				if (props.quicker) {
 					return 'lightgreen'
@@ -203,7 +203,7 @@ export default {
 			}
 		},
 		getPopupContent(feature) {
-			const props = feature.properties
+			const props = feature.properties ?? {}
 			if (props.time) {
 				const distanceColor = props.longer
 					? 'red'

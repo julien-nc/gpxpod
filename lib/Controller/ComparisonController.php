@@ -216,7 +216,10 @@ class ComparisonController extends Controller {
 				if ($nj !== $ni) {
 					if (array_key_exists($ni, $indexes) && array_key_exists($nj, $indexes[$ni])) {
 						try {
-							$taggedGeo[$ni][$nj] = $this->gpxTracksToGeojson($contents[$ni], $ni, $indexes[$ni][$nj]);
+							$geo = $this->gpxTracksToGeojson($contents[$ni], $ni, $indexes[$ni][$nj]);
+							if ($geo !== null) {
+								$taggedGeo[$ni][$nj] = $geo;
+							}
 						} catch (\Exception $e) {
 							$process_errors[] = '[' . $ni . '|' . $nj . '] geojson conversion error: ' . $e->getMessage();
 						}
@@ -277,6 +280,11 @@ class ComparisonController extends Controller {
 			} else {
 				$p1 = $this->getValidPoints($t1->trkseg[0]->trkpt);
 				$p2 = $this->getValidPoints($t2->trkseg[0]->trkpt);
+				if (count($p1) < 2) {
+					throw new \Exception('[' . $id1 . '] not enough valid track points: each point must have latitude, longitude and time');
+				} elseif (count($p2) < 2) {
+					throw new \Exception('[' . $id2 . '] not enough valid track points: each point must have latitude, longitude and time');
+				}
 			}
 		}
 
@@ -698,10 +706,14 @@ class ComparisonController extends Controller {
 				$properties[] = $currentProperties;
 			}
 
+			if (count($sections) === 0) {
+				return null;
+			}
+
 			// for each section, we add a Feature
-			foreach (range(0, count($sections) - 1) as $i) {
+			foreach ($sections as $i => $section) {
 				$coords = [];
-				foreach ($sections[$i] as $p) {
+				foreach ($section as $p) {
 					$coords[] = [
 						(float)$p['lon'],
 						(float)$p['lat']

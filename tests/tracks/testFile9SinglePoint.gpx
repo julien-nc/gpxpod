@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx xmlns="http://www.topografix.com/GPX/1/1" creator="gpxpod tests" version="1.1">
+	<trk>
+		<name>single point</name>
+		<trkseg>
+			<trkpt lat="42.8588922042" lon="1.1049005482"><ele>1401.26</ele><time>2014-08-12T09:54:48Z</time></trkpt>
+		</trkseg>
+	</trk>
+</gpx>

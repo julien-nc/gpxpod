@@ -152,7 +152,7 @@ export default {
 			let west = null
 			gs.forEach(g => {
 				g.features.forEach(f => {
-					f.geometry.coordinates.forEach(c => {
+					f.geometry?.coordinates?.forEach(c => {
 						if (north === null || c[1] > north) {
 							north = c[1]
 						}
