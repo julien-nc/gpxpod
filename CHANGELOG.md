@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 8.7.1 – 2026-12-07
+
+### Fixed
+
+- Stop producing malformed geojson features for tracks without comparable points, show an explicit error instead so one bad track can no longer blank the whole comparison page @julien-nc [#106](https://github.com/julien-nc/gpxpod/issues/106)
+
+### Tests
+
+- Call parent setUpBeforeClass for the new server TestCase so mount provider snapshots are initialized @julien-nc
+
 ## 8.7.0 – 2026-12-05
 
 ### Added
