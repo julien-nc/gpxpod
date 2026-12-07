@@ -99,6 +99,7 @@ appstore: clean
 	--exclude=screenshots \
 	--exclude=/phpunit*xml \
 	--exclude=/tests \
+	--exclude=/tsconfig* \
 	--exclude=/.eslint* \
 	--exclude=/eslint.config.* \
 	--exclude=/stylelint* \
