@@ -10,9 +10,11 @@ namespace OCA\GpxPod\Service;
 
 use OCP\Config\IUserConfig;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class ToolsServiceTest extends TestCase {
 
 	private ICrypto $crypto;
