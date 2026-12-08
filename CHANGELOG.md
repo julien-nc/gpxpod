@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 8.7.2 – 2026-12-09
+
+### Fixed
+
+- Restrict public share track access to the shared folder subtree, the previous prefix check also matched sibling folders whose name starts with the shared folder name and exposed their tracks to anonymous visitors @julien-nc
+
+### Changed
+
+- Exclude tsconfig files from release tarballs @julien-nc
+- Update npm packages @julien-nc
+
+### Tests
+
+- Display PHP notices in the PHPUnit test output @julien-nc
+
 ## 8.7.1 – 2026-12-07
 
 ### Fixed
