@@ -639,7 +639,8 @@ class PageController extends Controller {
 			// 2 ways it's correct:
 			// - the dir pointed by the share is the track dir
 			// - the dir pointed by the share is a parent of the track dir
-			if ($dbDir->getPath() !== $sharedPath && !str_starts_with($dbDir->getPath(), $sharedPath)) {
+			$sharedPathPrefix = rtrim($sharedPath, '/') . '/';
+			if ($dbDir->getPath() !== $sharedPath && !str_starts_with($dbDir->getPath(), $sharedPathPrefix)) {
 				return new DataResponse('s', Http::STATUS_NOT_FOUND);
 			}
 		}

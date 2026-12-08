@@ -759,4 +759,72 @@ class PageControllerTest extends TestCase {
 		$shareManager->deleteShare($share);
 		$userFolder->get('sharedir')->delete();
 	}
+
+	public function testPublicDirectoryTrackGeojsonDoesNotLeakSiblingDirectory(): void {
+		$resp = $this->utilsController->cleanDB();
+		$this->assertEquals(1, $resp->getData()['done']);
+
+		$userFolder = $this->container->get(IRootFolder::class)->getUserFolder('test');
+		$children = $userFolder->getDirectoryListing();
+		foreach ($children as $child) {
+			$child->delete();
+		}
+
+		$content = file_get_contents('tests/tracks/testFile1.gpx');
+		$userFolder->newFolder('sharedir');
+		$userFolder->newFile('sharedir/testFile1.gpx')->putContent($content);
+		// sibling folder never shared, name starting with the shared folder name
+		$userFolder->newFolder('sharedir_secret');
+		$userFolder->newFile('sharedir_secret/testFile1.gpx')->putContent($content);
+
+		$resp = $this->pageController->addDirectory('/sharedir');
+		$this->assertEquals(200, $resp->getStatus(), (string)$resp->getData());
+		$resp = $this->pageController->addDirectory('/sharedir_secret');
+		$this->assertEquals(200, $resp->getStatus(), (string)$resp->getData());
+
+		$allDirs = $this->pageController->getDirectories('test');
+		$dirsByPath = [];
+		foreach ($allDirs as $dir) {
+			$dirsByPath[$dir['path']] = $dir;
+		}
+
+		$publicTrackId = null;
+		$secretTrackId = null;
+		foreach (['/sharedir' => 'public', '/sharedir_secret' => 'secret'] as $path => $which) {
+			$resp = $this->pageController->getTrackMarkersJson($dirsByPath[$path]['id'], $path, false);
+			$this->assertEquals(200, $resp->getStatus());
+			$tracks = $resp->getData()['tracks'];
+			$this->assertCount(1, $tracks, 'tracks of ' . $path);
+			$trackId = array_keys($tracks)[0];
+			if ($which === 'public') {
+				$publicTrackId = $trackId;
+			} else {
+				$secretTrackId = $trackId;
+			}
+		}
+
+		$shareManager = $this->container->get(IManager::class);
+		$node = $userFolder->get('sharedir');
+		$share = $shareManager->newShare();
+		$share->setShareType(IShare::TYPE_LINK);
+		$share->setSharedBy('test');
+		$share->setNode($node);
+		$share->setPermissions(Constants::PERMISSION_READ);
+		$share = $shareManager->createShare($share);
+
+		// control: track inside the shared folder is served
+		$resp = $this->pageController->getPublicDirectoryTrackGeojson($share->getToken(), $publicTrackId);
+		$this->assertEquals(200, $resp->getStatus(), json_encode($resp->getData()));
+		$this->assertArrayHasKey('geojson', $resp->getData());
+
+		// track of the never-shared sibling folder must not be served
+		$resp = $this->pageController->getPublicDirectoryTrackGeojson($share->getToken(), $secretTrackId);
+		$this->assertEquals(Http::STATUS_NOT_FOUND, $resp->getStatus(), json_encode($resp->getData()));
+
+		$shareManager->deleteShare($share);
+		$this->pageController->deleteDirectory($dirsByPath['/sharedir']['id']);
+		$this->pageController->deleteDirectory($dirsByPath['/sharedir_secret']['id']);
+		$userFolder->get('sharedir')->delete();
+		$userFolder->get('sharedir_secret')->delete();
+	}
 }
