@@ -252,12 +252,10 @@ export default {
 			const c = this.getClusterColor(count)
 			const innerColor = `rgba(${c.r}, ${c.g}, ${c.b}, 0.7)`
 			const outerColor = `rgba(${c.r}, ${c.g}, ${c.b}, 0.3)`
-			mainDiv.setAttribute('style',
-				'width: ' + (CIRCLE_RADIUS * 2) + 'px;'
-				+ 'height: ' + (CIRCLE_RADIUS * 2) + 'px;'
-				+ `border: 5px solid ${outerColor};`
-				+ 'border-radius: 50%;',
-			)
+			mainDiv.setAttribute('style', 'width: ' + (CIRCLE_RADIUS * 2) + 'px;'
+			+ 'height: ' + (CIRCLE_RADIUS * 2) + 'px;'
+			+ `border: 5px solid ${outerColor};`
+			+ 'border-radius: 50%;')
 			const countContainerDiv = document.createElement('div')
 			countContainerDiv.setAttribute('style', `background-color: ${innerColor};`
 			+ 'width: 100%;'
@@ -267,8 +265,7 @@ export default {
 			+ 'align-items: center;'
 			+ 'justify-content: center;'
 			+ 'font-weight: bold;'
-			+ 'color: black;',
-			)
+			+ 'color: black;')
 			mainDiv.appendChild(countContainerDiv)
 			const countDiv = document.createElement('div')
 			countDiv.textContent = count

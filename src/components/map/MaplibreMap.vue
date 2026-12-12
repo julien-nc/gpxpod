@@ -113,8 +113,12 @@
 <script>
 import { markRaw, defineAsyncComponent } from 'vue'
 import {
-	Map, Popup, FullscreenControl,
-	NavigationControl, ScaleControl, GeolocateControl,
+	Map,
+	Popup,
+	FullscreenControl,
+	NavigationControl,
+	ScaleControl,
+	GeolocateControl,
 	setWorkerUrl,
 } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
@@ -682,8 +686,7 @@ export default {
 
 				if (evt.type !== 'data'
 					|| evt.dataType !== 'source'
-					|| !('source' in evt)
-				) {
+					|| !('source' in evt)) {
 					return
 				}
 

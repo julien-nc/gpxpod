@@ -337,11 +337,10 @@ export default {
 			const innerDiv = document.createElement('div')
 			mainDiv.appendChild(innerDiv)
 			innerDiv.classList.add(isCluster ? 'picture-cluster-marker--content' : 'picture-marker--content')
-			innerDiv.setAttribute('style',
-				'width: ' + PHOTO_MARKER_SIZE + 'px;'
-				+ 'height: ' + PHOTO_MARKER_SIZE + 'px;'
-				+ 'border: 2px solid var(--color-border);'
-				+ 'border-radius: var(--border-radius);')
+			innerDiv.setAttribute('style', 'width: ' + PHOTO_MARKER_SIZE + 'px;'
+			+ 'height: ' + PHOTO_MARKER_SIZE + 'px;'
+			+ 'border: 2px solid var(--color-border);'
+			+ 'border-radius: var(--border-radius);')
 			const imgDiv = document.createElement('div')
 			imgDiv.setAttribute('style', 'background-image: url(\'' + previewUrl + '\');'
 			+ 'width: 100%;'
@@ -349,8 +348,7 @@ export default {
 			+ 'background-size: cover;'
 			+ 'background-position: center center;'
 			+ 'background-repeat: no-repeat;'
-			+ 'background-color: white;',
-			)
+			+ 'background-color: white;')
 			innerDiv.appendChild(imgDiv)
 			if (isCluster) {
 				const countDiv = document.createElement('div')

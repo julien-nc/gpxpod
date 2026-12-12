@@ -190,11 +190,7 @@ export default {
 		},
 		removeAllDirectoriesMessage() {
 			const count = Object.keys(this.state.directories).length
-			return n('gpxpod',
-				'This will remove the {n} directory currently displayed from the list. The files themselves are not touched, you can add them back later.',
-				'This will remove the {n} directories currently displayed from the list. The files themselves are not touched, you can add them back later.',
-				count,
-				{ n: count })
+			return n('gpxpod', 'This will remove the {n} directory currently displayed from the list. The files themselves are not touched, you can add them back later.', 'This will remove the {n} directories currently displayed from the list. The files themselves are not touched, you can add them back later.', count, { n: count })
 		},
 		chartDisplayedDatasets() {
 			return getDisplayedChartDatasets(this.state.settings)

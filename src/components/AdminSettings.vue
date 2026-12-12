@@ -122,11 +122,9 @@ export default {
 	data() {
 		return {
 			state: loadState('gpxpod', 'admin-config'),
-			mainHintHtml: t('gpxpod', 'You can create an API key on {maptilerLink}',
-				{
-					maptilerLink: '<a href="https://maptiler.com" class="external" target="blank">https://maptiler.com</a>',
-				},
-				null, { escape: false, sanitize: false }),
+			mainHintHtml: t('gpxpod', 'You can create an API key on {maptilerLink}', {
+				maptilerLink: '<a href="https://maptiler.com" class="external" target="blank">https://maptiler.com</a>',
+			}, null, { escape: false, sanitize: false }),
 		}
 	},
 

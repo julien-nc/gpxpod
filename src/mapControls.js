@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2015 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
 import { createApp, h, reactive } from 'vue'
 import { MaplibreMeasureControl } from '@watergis/maplibre-gl-terradraw'
 import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css'
@@ -330,8 +331,10 @@ function getMeasureControlOptions(unit) {
 					[
 						'concat',
 						areaText,
-						'\nR: ', formatMeters(radiusMeters),
-						'\nD: ', formatMeters(['*', radiusMeters, 2]),
+						'\nR: ',
+						formatMeters(radiusMeters),
+						'\nD: ',
+						formatMeters(['*', radiusMeters, 2]),
 					],
 					[
 						'case',
@@ -339,8 +342,10 @@ function getMeasureControlOptions(unit) {
 						[
 							'concat',
 							areaText,
-							'\nW: ', formatMeters(['get', 'widthMeters']),
-							'\nH: ', formatMeters(['get', 'heightMeters']),
+							'\nW: ',
+							formatMeters(['get', 'widthMeters']),
+							'\nH: ',
+							formatMeters(['get', 'heightMeters']),
 						],
 						areaText,
 					],

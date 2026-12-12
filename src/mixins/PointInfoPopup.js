@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2015 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
 import { Marker, Popup } from 'maplibre-gl'
 import { formatDateTime } from '../dateFormat.js'
 import { basename } from '@nextcloud/paths'

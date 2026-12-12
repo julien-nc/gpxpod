@@ -26,8 +26,14 @@
 import ChartLineIcon from 'vue-material-design-icons/ChartLine.vue'
 import LineChartJs from './chart.js/LineChartJs.vue'
 import {
-	formatDuration, kmphToSpeed, metersToElevation,
-	metersToDistance, delay, minPerKmToPace, formatExtensionKey, formatExtensionValue,
+	formatDuration,
+	kmphToSpeed,
+	metersToElevation,
+	metersToDistance,
+	delay,
+	minPerKmToPace,
+	formatExtensionKey,
+	formatExtensionValue,
 } from '../utils.js'
 import { getPaces, lngLatDistance } from '../mapUtils.js'
 
