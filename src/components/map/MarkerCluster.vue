@@ -4,7 +4,7 @@
 -->
 <script>
 import { Popup, Marker } from 'maplibre-gl'
-import moment from '@nextcloud/moment'
+import { formatDateTime } from '../../dateFormat.js'
 import { metersToDistance } from '../../utils.js'
 import { getTraveledDistance, measureState } from '../../mapUtils.js'
 
@@ -292,7 +292,7 @@ export default {
 				+ '<br>'
 				+ '<strong>' + t('gpxpod', 'Start') + '</strong>: '
 				+ (track.date_begin
-					? moment.unix(track.date_begin).format('YYYY-MM-DD HH:mm:ss (Z)')
+					? formatDateTime(track.date_begin, true)
 					: t('gpxpod', 'No date'))
 				+ '<br>'
 				+ '<strong>' + t('gpxpod', 'Total distance') + '</strong>: ' + metersToDistance(track.total_distance, this.settings.distance_unit)

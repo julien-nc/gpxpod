@@ -114,12 +114,16 @@ import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcDialogButton from '@nextcloud/vue/components/NcDialogButton'
 
-import GpxpodSettingsDialog from './components/GpxpodSettingsDialog.vue'
+import { defineAsyncComponent } from 'vue'
+
 import GpxpodNavigation from './components/GpxpodNavigation.vue'
-import DirectorySidebar from './components/DirectorySidebar.vue'
-import TrackSidebar from './components/TrackSidebar.vue'
 import TrackList from './components/TrackList.vue'
 import MaplibreMap from './components/map/MaplibreMap.vue'
+// the sidebars are only shown on interaction: load their code when they
+// are first shown. The settings dialog loads right after the first paint
+const DirectorySidebar = defineAsyncComponent(() => import('./components/DirectorySidebar.vue'))
+const TrackSidebar = defineAsyncComponent(() => import('./components/TrackSidebar.vue'))
+const GpxpodSettingsDialog = defineAsyncComponent(() => import('./components/GpxpodSettingsDialog.vue'))
 
 export default {
 	name: 'App',

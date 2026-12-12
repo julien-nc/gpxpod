@@ -78,7 +78,7 @@ import NcAppSidebar from '@nextcloud/vue/components/NcAppSidebar'
 import NcAppSidebarTab from '@nextcloud/vue/components/NcAppSidebarTab'
 
 import { basename } from '@nextcloud/paths'
-import moment from '@nextcloud/moment'
+import { formatDateTime } from '../../dateFormat.js'
 import { formatDuration, kmphToSpeed, metersToDistance, metersToElevation } from '../../utils.js'
 
 export default {
@@ -208,7 +208,7 @@ export default {
 		formatDate(value) {
 			return value === null
 				? t('gpxpod', 'No date')
-				: moment.unix(value).format('YYYY-MM-DD HH:mm:ss (Z)')
+				: formatDateTime(value, true)
 		},
 	},
 }

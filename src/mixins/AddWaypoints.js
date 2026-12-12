@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { Popup } from 'maplibre-gl'
-import moment from '@nextcloud/moment'
+import { formatDateTime } from '../dateFormat.js'
 import { metersToElevation } from '../utils.js'
 import { measureState } from '../mapUtils.js'
 
@@ -94,7 +94,7 @@ export default {
 				dataHtml += '<strong>' + t('gpxpod', 'Waypoint') + '</strong>: ' + tmpNode.textContent + '<br>'
 			}
 			if (props.time) {
-				dataHtml += '<strong>' + t('gpxpod', 'Date') + '</strong>: ' + moment.unix(props.time).format('YYYY-MM-DD HH:mm:ss (Z)') + '<br>'
+				dataHtml += '<strong>' + t('gpxpod', 'Date') + '</strong>: ' + formatDateTime(props.time, true) + '<br>'
 			}
 			if (props.elevation) {
 				dataHtml += '<strong>' + t('gpxpod', 'Altitude') + '</strong>: ' + metersToElevation(props.elevation, this.settings.distance_unit) + '<br>'

@@ -56,7 +56,7 @@ import DatabaseOffOutlineIcon from 'vue-material-design-icons/DatabaseOffOutline
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 
 import { formatDuration, metersToElevation, metersToDistance, kmphToSpeed, minPerKmToPace } from '../utils.js'
-import moment from '@nextcloud/moment'
+import { formatDateTime } from '../dateFormat.js'
 
 export default {
 	name: 'DirectoryDetailsSidebarTab',
@@ -200,7 +200,7 @@ export default {
 		},
 		formatUnixDate(timestamp) {
 			return timestamp
-				? moment.unix(timestamp).format('YYYY-MM-DD HH:mm:ss (Z)')
+				? formatDateTime(timestamp, true)
 				: t('gpxpod', 'No date')
 		},
 		minAttribute(attr) {

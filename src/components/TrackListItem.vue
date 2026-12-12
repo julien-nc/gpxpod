@@ -200,7 +200,7 @@ import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActionRadio from '@nextcloud/vue/components/NcActionRadio'
 import NcActionLink from '@nextcloud/vue/components/NcActionLink'
 
-import moment from '@nextcloud/moment'
+import { formatDateLocalized } from '../dateFormat.js'
 import { emit } from '@nextcloud/event-bus'
 
 import { Timer, metersToDistance, formatDuration } from '../utils.js'
@@ -299,7 +299,7 @@ export default {
 		},
 		trackDate() {
 			return this.track.date_begin
-				? moment.unix(this.track.date_begin).format('L')
+				? formatDateLocalized(this.track.date_begin)
 				: t('gpxpod', 'No date')
 		},
 	},

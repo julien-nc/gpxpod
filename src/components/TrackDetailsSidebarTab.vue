@@ -47,7 +47,7 @@ import SpeedometerMediumIcon from 'vue-material-design-icons/SpeedometerMedium.v
 import PlaySpeedIcon from 'vue-material-design-icons/PlaySpeed.vue'
 
 import { formatDuration, metersToElevation, metersToDistance, kmphToSpeed, minPerKmToPace } from '../utils.js'
-import moment from '@nextcloud/moment'
+import { formatDateTime } from '../dateFormat.js'
 
 export default {
 	name: 'TrackDetailsSidebarTab',
@@ -130,14 +130,14 @@ export default {
 					label: t('gpxpod', 'Begin'),
 					value: this.track.date_begin === null
 						? t('gpxpod', 'No date')
-						: moment.unix(this.track.date_begin).format('YYYY-MM-DD HH:mm:ss (Z)'),
+						: formatDateTime(this.track.date_begin, true),
 				},
 				dateEnd: {
 					icon: CalendarWeekendIcon,
 					label: t('gpxpod', 'End'),
 					value: this.track.date_end === null
 						? t('gpxpod', 'No date')
-						: moment.unix(this.track.date_end).format('YYYY-MM-DD HH:mm:ss (Z)'),
+						: formatDateTime(this.track.date_end, true),
 				},
 				elevationGain: {
 					icon: TrendingUpIcon,

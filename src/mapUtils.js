@@ -2,8 +2,26 @@
  * SPDX-FileCopyrightText: 2015 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { LngLat } from 'maplibre-gl'
 import { reactive } from 'vue'
+
+/**
+ * Distance between two {lng, lat} points, like maplibre-gl LngLat.distanceTo()
+ * (haversine with earth radius 6371008.8). Keeping it local avoids importing
+ * maplibre-gl into modules that are eagerly loaded on every page.
+ *
+ * @param {object} lngLat1 {lng, lat}
+ * @param {object} lngLat2 {lng, lat}
+ * @return {number} the distance in meters
+ */
+export function lngLatDistance(lngLat1, lngLat2) {
+	const rad = Math.PI / 180
+	const lat1 = lngLat1.lat * rad
+	const lat2 = lngLat2.lat * rad
+	const a = Math.sin(lat1) * Math.sin(lat2)
+		+ Math.cos(lat1) * Math.cos(lat2) * Math.cos((lngLat2.lng - lngLat1.lng) * rad)
+	const earthRadius = 6371008.8
+	return earthRadius * Math.acos(Math.min(a, 1))
+}
 
 /**
  * Shared flag telling the map click/hover handlers (point info popups,
@@ -51,7 +69,7 @@ export const mapVectorImages = {
 
 export function getPaces(coords) {
 	const timestamps = coords.map(c => c[3])
-	const lngLats = coords.map((c) => new LngLat(c[0], c[1]))
+	const lngLats = coords.map((c) => ({ lng: c[0], lat: c[1] }))
 	const paces = []
 
 	let i, distanceToPrev
@@ -70,7 +88,7 @@ export function getPaces(coords) {
 
 	for (i = 1; i < coords.length; i++) {
 		// in km
-		distanceToPrev = lngLats[i - 1].distanceTo(lngLats[i]) / 1000
+		distanceToPrev = lngLatDistance(lngLats[i - 1], lngLats[i]) / 1000
 		distanceFromStart += distanceToPrev
 		distWindow += distanceToPrev
 
@@ -80,7 +98,7 @@ export function getPaces(coords) {
 			// get the pace (time to do the last km/mile) for this point
 			while (j < i && distWindow > 1) {
 				j++
-				distWindow = distWindow - (lngLats[j - 1].distanceTo(lngLats[j]) / 1000)
+				distWindow = distWindow - (lngLatDistance(lngLats[j - 1], lngLats[j]) / 1000)
 				/*
 				if (unit === 'metric') {
 					distWindow = distWindow - (gpxpod.map.distance([latlngs[j - 1][0], latlngs[j - 1][1]], [latlngs[j][0], latlngs[j][1]]) / 1000)
@@ -129,11 +147,8 @@ export function getTraveledDistance(track) {
 
 function sumLineDistance(coords) {
 	let total = 0
-	let previousLngLat = new LngLat(coords[0][0], coords[0][1])
 	for (let i = 1; i < coords.length; i++) {
-		const lngLat = new LngLat(coords[i][0], coords[i][1])
-		total += previousLngLat.distanceTo(lngLat)
-		previousLngLat = lngLat
+		total += lngLatDistance({ lng: coords[i - 1][0], lat: coords[i - 1][1] }, { lng: coords[i][0], lat: coords[i][1] })
 	}
 	return total
 }

@@ -24,31 +24,32 @@
 
 <script>
 import ChartLineIcon from 'vue-material-design-icons/ChartLine.vue'
-
-import { LngLat } from 'maplibre-gl'
-
 import LineChartJs from './chart.js/LineChartJs.vue'
 import {
 	formatDuration, kmphToSpeed, metersToElevation,
 	metersToDistance, delay, minPerKmToPace, formatExtensionKey, formatExtensionValue,
 } from '../utils.js'
-import { getPaces } from '../mapUtils.js'
+import { getPaces, lngLatDistance } from '../mapUtils.js'
 
-import moment from '@nextcloud/moment'
+import { formatDateTime } from '../dateFormat.js'
 import { emit, subscribe, unsubscribe } from '@nextcloud/event-bus'
 
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 
-import { Tooltip } from 'chart.js'
-Tooltip.positioners.top = function(elements, eventPosition) {
-	// 'this' is a reference to the tooltip
-	// const tooltip = this
-	return {
-		x: eventPosition.x,
-		y: 0,
-		// possible to include xAlign and yAlign to override tooltip options
+// register the custom 'top' tooltip positioner once chart.js is loaded,
+// it must not pull chart.js into the statically imported module graph
+const chartJsImport = import('chart.js')
+chartJsImport.then(({ Tooltip }) => {
+	Tooltip.positioners.top = function(elements, eventPosition) {
+		// 'this' is a reference to the tooltip
+		// const tooltip = this
+		return {
+			x: eventPosition.x,
+			y: 0,
+			// possible to include xAlign and yAlign to override tooltip options
+		}
 	}
-}
+})
 
 const SPEED_COLOR = '#ffa500'
 const ELEVATION_COLOR = '#00ffff'
@@ -388,7 +389,7 @@ export default {
 								if (that.xAxis === 'time' && firstValidTimestamp && that.dataLabels.timestamps[index]) {
 									return formatDuration(that.dataLabels.timestamps[index] - firstValidTimestamp)
 								} else if (that.xAxis === 'date' && that.dataLabels.timestamps[index]) {
-									return moment.unix(that.dataLabels.timestamps[index]).format('YYYY-MM-DD HH:mm:ss')
+									return formatDateTime(that.dataLabels.timestamps[index])
 								} else if (that.xAxis === 'distance') {
 									return metersToDistance(that.dataLabels.traveledDistance[index], that.settings.distance_unit)
 								}
@@ -413,7 +414,7 @@ export default {
 								const index = context[0]?.dataIndex
 								const labels = []
 								if (that.dataLabels.timestamps[index]) {
-									labels.push(moment.unix(that.dataLabels.timestamps[index]).format('YYYY-MM-DD HH:mm:ss (Z)'))
+									labels.push(formatDateTime(that.dataLabels.timestamps[index], true))
 									labels.push(t('gpxpod', 'Elapsed time') + ': ' + formatDuration(that.dataLabels.timestamps[index] - firstValidTimestamp))
 								}
 								labels.push(t('gpxpod', 'Traveled distance') + ': ' + metersToDistance(that.dataLabels.traveledDistance[index], that.settings.distance_unit))
@@ -540,15 +541,13 @@ export default {
 			return speeds
 		},
 		getSpeed(p1, p2) {
-			const ll1 = new LngLat(p1[0], p1[1])
 			const ts1 = p1[3]
-			const ll2 = new LngLat(p2[0], p2[1])
 			const ts2 = p2[3]
 			if (ts1 === null || ts2 === null) {
 				return null
 			}
 
-			const distance = ll1.distanceTo(ll2)
+			const distance = lngLatDistance({ lng: p1[0], lat: p1[1] }, { lng: p2[0], lat: p2[1] })
 			const time = ts2 - ts1
 			// loggers recording at high frequency can store whole seconds only,
 			// consecutive points then have identical timestamps
@@ -564,13 +563,9 @@ export default {
 		},
 		getLineDistanceLabels(points, previousValue) {
 			const distances = [previousValue]
-			let previousLngLat = new LngLat(points[0][0], points[0][1])
 			for (let i = 1; i < points.length; i++) {
-				const lngLat = new LngLat(points[i][0], points[i][1])
 				const previousDistance = distances[distances.length - 1]
-				distances.push(previousDistance + previousLngLat.distanceTo(lngLat))
-				// distances.push(previousLngLat.distanceTo(lngLat))
-				previousLngLat = lngLat
+				distances.push(previousDistance + lngLatDistance({ lng: points[i - 1][0], lat: points[i - 1][1] }, { lng: points[i][0], lat: points[i][1] }))
 			}
 			return distances
 		},

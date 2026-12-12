@@ -111,14 +111,14 @@
 </template>
 
 <script>
-import { markRaw } from 'vue'
-import * as maplibregl from 'maplibre-gl'
+import { markRaw, defineAsyncComponent } from 'vue'
 import {
 	Map, Popup, FullscreenControl,
 	NavigationControl, ScaleControl, GeolocateControl,
 	setWorkerUrl,
 } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+import * as maplibregl from 'maplibre-gl'
 import MaplibreGeocoder from '@maplibre/maplibre-gl-geocoder'
 import '@maplibre/maplibre-gl-geocoder/dist/maplibre-gl-geocoder.css'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
@@ -129,7 +129,7 @@ import CloseIcon from 'vue-material-design-icons/Close.vue'
 setWorkerUrl(workerUrl)
 
 import { subscribe, unsubscribe, emit } from '@nextcloud/event-bus'
-import moment from '@nextcloud/moment'
+import { formatDateTime } from '../../dateFormat.js'
 import { imagePath, generateUrl } from '@nextcloud/router'
 import axios from '@nextcloud/axios'
 import { showSuccess, showError } from '@nextcloud/dialogs'
@@ -154,7 +154,8 @@ import PictureCluster from './PictureCluster.vue'
 import TrackGradientColorPointsPerSegment from './TrackGradientColorPointsPerSegment.vue'
 import PolygonFill from './PolygonFill.vue'
 import ComparisonTrack from '../comparison/ComparisonTrack.vue'
-import TrackChart from '../TrackChart.vue'
+// the bottom chart is only shown on demand, chart.js loads with it
+const TrackChart = defineAsyncComponent(() => import('../TrackChart.vue'))
 
 import { COLOR_CRITERIAS } from '../../constants.js'
 const DEFAULT_MAP_MAX_ZOOM = 22
@@ -444,7 +445,6 @@ export default {
 				}),
 				'top-left',
 			)
-
 			const geolocateControl = new GeolocateControl({
 				trackUserLocation: true,
 				positionOptions: {
@@ -907,7 +907,7 @@ export default {
 			const extraPointInfo = point[point.length - 1]
 			const dataHtml = (point[3] === null && point[2] === null)
 				? t('gpxpod', 'No data')
-				: (point[3] !== null ? ('<strong>' + t('gpxpod', 'Date') + '</strong>: ' + moment.unix(point[3]).format('YYYY-MM-DD HH:mm:ss (Z)') + '<br>') : '')
+				: (point[3] !== null ? ('<strong>' + t('gpxpod', 'Date') + '</strong>: ' + formatDateTime(point[3], true) + '<br>') : '')
 					+ (point[2] !== null ? ('<strong>' + t('gpxpod', 'Altitude') + '</strong>: ' + metersToElevation(point[2], this.settings.distance_unit) + '<br>') : '')
 					+ (extraPointInfo.speed ? ('<strong>' + t('gpxpod', 'Speed') + '</strong>: ' + kmphToSpeed(extraPointInfo.speed, this.settings.distance_unit) + '<br>') : '')
 					+ (extraPointInfo.pace ? ('<strong>' + t('gpxpod', 'Pace') + '</strong>: ' + minPerKmToPace(extraPointInfo.pace, this.settings.distance_unit) + '<br>') : '')

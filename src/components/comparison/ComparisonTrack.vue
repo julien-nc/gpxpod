@@ -9,8 +9,8 @@ import BringTrackToTop from '../../mixins/BringTrackToTop.js'
 import { metersToDistance, metersToElevation, formatDuration } from '../../utils.js'
 
 import { basename } from '@nextcloud/paths'
-import { LngLat, Marker, Popup } from 'maplibre-gl'
-import { measureState } from '../../mapUtils.js'
+import { Marker, Popup } from 'maplibre-gl'
+import { measureState, lngLatDistance } from '../../mapUtils.js'
 
 export default {
 	name: 'ComparisonTrack',
@@ -256,7 +256,7 @@ export default {
 				if (entry === undefined) {
 					return
 				}
-				const dist = e.lngLat.distanceTo(new LngLat(entry.point[0], entry.point[1]))
+				const dist = lngLatDistance(e.lngLat, { lng: entry.point[0], lat: entry.point[1] })
 				if (dist < minDist) {
 					minDist = dist
 					bestPointIndex = pointIndex
@@ -276,7 +276,7 @@ export default {
 			let minDist = Infinity
 			let minDistPointIndex = null
 			entries.forEach((entry, i) => {
-				const dist = lngLat.distanceTo(new LngLat(entry.point[0], entry.point[1]))
+				const dist = lngLatDistance(lngLat, { lng: entry.point[0], lat: entry.point[1] })
 				if (dist < minDist) {
 					minDist = dist
 					minDistPointIndex = i

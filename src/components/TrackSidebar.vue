@@ -46,6 +46,7 @@
 				<ChartLineIcon :size="20" />
 			</template>
 			<TrackChartsSidebarTab
+				v-if="activeTab === 'track-charts'"
 				:track="track"
 				:active="activeTab === 'track-charts'"
 				:selected-extension="selectedExtension"
@@ -57,6 +58,7 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import ChartLineIcon from 'vue-material-design-icons/ChartLine.vue'
 import TableLargeIcon from 'vue-material-design-icons/TableLarge.vue'
 import ShareVariantIcon from 'vue-material-design-icons/ShareVariant.vue'
@@ -66,8 +68,10 @@ import NcAppSidebarTab from '@nextcloud/vue/components/NcAppSidebarTab'
 
 import { imagePath } from '@nextcloud/router'
 import TrackDetailsSidebarTab from './TrackDetailsSidebarTab.vue'
-import TrackChartsSidebarTab from './TrackChartsSidebarTab.vue'
 import SharingSidebarTab from './SharingSidebarTab.vue'
+// the charts tab content is only used when the tab is active:
+// load its code (and chart.js) on demand
+const TrackChartsSidebarTab = defineAsyncComponent(() => import('./TrackChartsSidebarTab.vue'))
 
 export default {
 	name: 'TrackSidebar',

@@ -9,8 +9,7 @@ import BringTrackToTop from '../../mixins/BringTrackToTop.js'
 import AddWaypoints from '../../mixins/AddWaypoints.js'
 import LineDirectionArrows from '../../mixins/LineDirectionArrows.js'
 import { COLOR_CRITERIAS, getColorHueInInterval } from '../../constants.js'
-import { getPaces } from '../../mapUtils.js'
-import { LngLat } from 'maplibre-gl'
+import { getPaces, lngLatDistance } from '../../mapUtils.js'
 
 export default {
 	name: 'TrackGradientColorPointsPerSegment',
@@ -285,14 +284,11 @@ export default {
 			console.debug('[gpxpod] simple gradient pointvalues', pointValues, 'min', min, 'max', max)
 			const result = []
 			const accTraveledDistances = [0]
-			let prevLL = new LngLat(coords[0][0], coords[0][1])
 			let totalDistance = 0
 			for (let i = 1; i < coords.length; i++) {
-				const currLL = new LngLat(coords[i][0], coords[i][1])
-				const distance = prevLL.distanceTo(currLL)
+				const distance = lngLatDistance({ lng: coords[i - 1][0], lat: coords[i - 1][1] }, { lng: coords[i][0], lat: coords[i][1] })
 				totalDistance = totalDistance + distance
 				accTraveledDistances.push(totalDistance)
-				prevLL = currLL
 			}
 			let prevPcDistance = null
 			pointValues.forEach((val, i) => {
@@ -311,30 +307,22 @@ export default {
 		},
 		getSpeeds(coords) {
 			const speeds = [0]
-			let prevLL = new LngLat(coords[0][0], coords[0][1])
 			for (let i = 1; i < coords.length; i++) {
-				const currLL = new LngLat(coords[i][0], coords[i][1])
-				speeds.push(this.getSpeed(prevLL, currLL, coords[i - 1], coords[i]))
-				prevLL = currLL
+				speeds.push(this.getSpeed(coords[i - 1], coords[i]))
 			}
 			return speeds
 		},
 		getTraveledDistances(coords, lastSegmentLastValue) {
-			let prevDistance = lastSegmentLastValue ?? 0
-			const distances = [prevDistance]
-			let prevLL = new LngLat(coords[0][0], coords[0][1])
-
+			const distances = [lastSegmentLastValue ?? 0]
 			for (let i = 1; i < coords.length; i++) {
-				const currLL = new LngLat(coords[i][0], coords[i][1])
-				const currTraveledDistance = prevDistance + prevLL.distanceTo(currLL)
+				const currTraveledDistance = distances[distances.length - 1]
+					+ lngLatDistance({ lng: coords[i - 1][0], lat: coords[i - 1][1] }, { lng: coords[i][0], lat: coords[i][1] })
 				distances.push(currTraveledDistance)
-				prevLL = currLL
-				prevDistance = currTraveledDistance
 			}
 			return distances
 		},
-		getSpeed(ll1, ll2, coord1, coord2) {
-			const distance = ll1.distanceTo(ll2)
+		getSpeed(coord1, coord2) {
+			const distance = lngLatDistance({ lng: coord1[0], lat: coord1[1] }, { lng: coord2[0], lat: coord2[1] })
 			const time = coord2[3] - coord1[3]
 			// points without time give a NaN delta and high frequency loggers
 			// storing whole seconds can give a 0 delta

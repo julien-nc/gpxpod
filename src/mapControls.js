@@ -3,11 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { createApp, h, reactive } from 'vue'
-import { LngLat } from 'maplibre-gl'
 import { MaplibreMeasureControl } from '@watergis/maplibre-gl-terradraw'
 import '@watergis/maplibre-gl-terradraw/dist/maplibre-gl-terradraw.css'
 import TileServerControl from './components/TileServerControl.vue'
-import { measureState } from './mapUtils.js'
+import { measureState, lngLatDistance } from './mapUtils.js'
 
 export class ImageControl {
 	constructor(options) {
@@ -360,6 +359,10 @@ function getMeasureControlOptions(unit) {
 	}
 }
 
+/**
+ * The Terra Draw measure control. The library and its CSS are statically
+ * imported: the map UI needs the control as soon as it initializes.
+ */
 export class MeasureControl extends MaplibreMeasureControl {
 	constructor({ unit } = {}) {
 		super(getMeasureControlOptions(unit))
@@ -417,8 +420,8 @@ export class MeasureControl extends MaplibreMeasureControl {
 		const coords = feature.geometry.coordinates[0]
 		// width: first edge (constant latitude), height: second edge
 		// (constant longitude)
-		const width = new LngLat(coords[0][0], coords[0][1]).distanceTo(new LngLat(coords[1][0], coords[1][1]))
-		const height = new LngLat(coords[1][0], coords[1][1]).distanceTo(new LngLat(coords[2][0], coords[2][1]))
+		const width = lngLatDistance({ lng: coords[0][0], lat: coords[0][1] }, { lng: coords[1][0], lat: coords[1][1] })
+		const height = lngLatDistance({ lng: coords[1][0], lat: coords[1][1] }, { lng: coords[2][0], lat: coords[2][1] })
 		// avoid re-triggering the change listener when nothing changed
 		if (feature.properties.widthMeters === width && feature.properties.heightMeters === height) {
 			return

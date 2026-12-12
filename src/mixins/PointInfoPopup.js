@@ -2,15 +2,15 @@
  * SPDX-FileCopyrightText: 2015 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { LngLat, Marker, Popup } from 'maplibre-gl'
-import moment from '@nextcloud/moment'
+import { Marker, Popup } from 'maplibre-gl'
+import { formatDateTime } from '../dateFormat.js'
 import { basename } from '@nextcloud/paths'
 import { metersToDistance, metersToElevation, kmphToSpeed, formatExtensionKey, formatExtensionValue, escapeHtml } from '../utils.js'
 import { emit } from '@nextcloud/event-bus'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { showSuccess, showError } from '@nextcloud/dialogs'
-import { measureState } from '../mapUtils.js'
+import { measureState, lngLatDistance } from '../mapUtils.js'
 
 export default {
 	data() {
@@ -163,7 +163,7 @@ export default {
 			let prevLngLat = null
 			for (let i = 0; i <= pointIndex; i++) {
 				const { point, previous } = entries[i]
-				const curLngLat = new LngLat(point[0], point[1])
+				const curLngLat = { lng: point[0], lat: point[1] }
 				if (previous === null) {
 					if (!useGlobalTrack) {
 						distance = 0
@@ -172,7 +172,7 @@ export default {
 					continue
 				}
 				if (prevLngLat !== null) {
-					distance += prevLngLat.distanceTo(curLngLat)
+					distance += lngLatDistance(prevLngLat, curLngLat)
 				}
 				prevLngLat = curLngLat
 			}
@@ -188,7 +188,7 @@ export default {
 			let minDist = Infinity
 			let minDistPointIndex = null
 			entries.forEach((entry, i) => {
-				const dist = lngLat.distanceTo(new LngLat(entry.point[0], entry.point[1]))
+				const dist = lngLatDistance(lngLat, { lng: entry.point[0], lat: entry.point[1] })
 				if (dist < minDist) {
 					minDist = dist
 					minDistPointIndex = i
@@ -210,7 +210,7 @@ export default {
 				if (entry === undefined) {
 					return
 				}
-				const dist = e.lngLat.distanceTo(new LngLat(entry.point[0], entry.point[1]))
+				const dist = lngLatDistance(e.lngLat, { lng: entry.point[0], lat: entry.point[1] })
 				if (dist < minDist) {
 					minDist = dist
 					bestPointIndex = pointIndex
@@ -242,7 +242,7 @@ export default {
 			const dataHtml = (point[3] === null && point[2] === null)
 				? trackNameHtml + t('gpxpod', 'No data')
 				: trackNameHtml
-					+ (point[3] !== null ? ('<strong>' + t('gpxpod', 'Date') + '</strong>: ' + moment.unix(point[3]).format('YYYY-MM-DD HH:mm:ss (Z)') + '<br>') : '')
+					+ (point[3] !== null ? ('<strong>' + t('gpxpod', 'Date') + '</strong>: ' + formatDateTime(point[3], true) + '<br>') : '')
 					+ (point[2] !== null
 						? ('<strong>' + t('gpxpod', 'Altitude') + '</strong>: ' + metersToElevation(point[2], this.settings.distance_unit) + '<br>')
 						: '')
@@ -424,15 +424,16 @@ export default {
 		},
 
 		getPointSpeed(point, previousPoint) {
-			const ll1 = new LngLat(previousPoint[0], previousPoint[1])
 			const ts1 = previousPoint[3]
-			const ll2 = new LngLat(point[0], point[1])
 			const ts2 = point[3]
 			if (ts1 === null || ts2 === null) {
 				return null
 			}
 
-			const distance = ll1.distanceTo(ll2)
+			const distance = lngLatDistance(
+				{ lng: previousPoint[0], lat: previousPoint[1] },
+				{ lng: point[0], lat: point[1] },
+			)
 			const time = ts2 - ts1
 			// high frequency loggers can store whole seconds only, consecutive
 			// points then have identical timestamps

@@ -4,7 +4,7 @@
 -->
 <script>
 import { Popup, Marker } from 'maplibre-gl'
-import moment from '@nextcloud/moment'
+import { formatDateTimeLocalized } from '../../dateFormat.js'
 import { generateUrl } from '@nextcloud/router'
 import { escapeHtml } from '../../utils.js'
 import { basename } from '@nextcloud/paths'
@@ -369,7 +369,7 @@ export default {
 			return mainDiv
 		},
 		getPicturePopupHtml(picture, previewUrl, persistent = false) {
-			const formattedDate = moment.unix(picture.date_taken).format('LLL')
+			const formattedDate = formatDateTimeLocalized(picture.date_taken)
 			return '<div class="photo-tooltip-wrapper" style="border-color: var(--color-primary);">'
 				+ '<img class="photo-tooltip" src=' + previewUrl + '/>'
 				+ '<div style="display: flex; flex-direction: column; justify-content: center; text-align: center;">'
@@ -501,7 +501,7 @@ export default {
 				const fileUrl = this.isPublicPage
 					? generateUrl('/s/' + this.shareToken)
 					: generateUrl('/f/' + picture.file_id)
-				const formattedDate = moment.unix(picture.date_taken).format('LLL')
+				const formattedDate = formatDateTimeLocalized(picture.date_taken)
 				return '<div class="picture-cluster-gallery--item">'
 					+ '<a href="' + fileUrl + '" target="_blank"><img src="' + previewUrl + '"/></a>'
 					+ '<p class="picture-cluster-gallery--name">' + escapeHtml(basename(picture.path)) + '</p>'
