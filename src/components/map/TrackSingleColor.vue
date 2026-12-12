@@ -183,6 +183,7 @@ export default {
 			if (this.map.getLayer(this.invisibleBorderLayerId)) {
 				this.map.removeLayer(this.invisibleBorderLayerId)
 			}
+			this.removeGhostPoints()
 			this.removeBorder()
 			this.removeLine()
 			if (this.map.getSource(this.layerId)) {
@@ -258,6 +259,7 @@ export default {
 				this.drawBorder()
 			}
 			this.drawLine()
+			this.addGhostPoints()
 
 			this.ready = true
 		},

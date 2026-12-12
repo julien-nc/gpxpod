@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2015 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { LngLat, Popup } from 'maplibre-gl'
+import { LngLat, Marker, Popup } from 'maplibre-gl'
 import moment from '@nextcloud/moment'
 import { metersToDistance, metersToElevation, kmphToSpeed, formatExtensionKey, formatExtensionValue } from '../utils.js'
 import { emit } from '@nextcloud/event-bus'
@@ -15,8 +15,20 @@ export default {
 	data() {
 		return {
 			nonPersistentPopup: null,
+			nonPersistentMarker: null,
 			popups: [],
+			hoveringAMarker: false,
 		}
+	},
+
+	computed: {
+		/**
+		 * Invisible but hoverable circle layer set above each track point,
+		 * letting us know the hovered point directly from the map mouse events.
+		 */
+		ghostPointsLayerId() {
+			return this.layerId + '-ghost-points'
+		},
 	},
 
 	watch: {
@@ -25,187 +37,345 @@ export default {
 				this.listenToPointInfoEvents()
 			}
 		},
+		lineWidth() {
+			this.setGhostRadius()
+		},
+		opacity() {
+			this.nonPersistentMarker?.setOpacity(this.opacity)
+		},
 	},
 
 	unmounted() {
 		this.releasePointInfoEvents()
 		this.clearPopups()
+		this.removeTemporaryMarker()
+		this.removeGhostPoints()
 	},
 
 	methods: {
-		findPoint(lngLat) {
-			if (!this.track.geojson) {
-				return null
-			}
-			let minDist = 40000000
-			let minDistPoint = null
-			let minDistPointIndex = null
-			let tmpDist
-			let tmpIndex = 0
-			this.track.geojson.features.forEach((feature) => {
-				if (feature.geometry.type === 'LineString') {
-					for (let i = 0; i < feature.geometry.coordinates.length; i++) {
-						const c = feature.geometry.coordinates[i]
-						tmpDist = lngLat.distanceTo(new LngLat(c[0], c[1]))
-						if (tmpDist < minDist) {
-							minDist = tmpDist
-							minDistPoint = [
-								...c,
-								feature.geometry.coordinates[i - 1] ?? null,
-							]
-							minDistPointIndex = tmpIndex
-						}
-						tmpIndex++
-					}
-				} else if (feature.geometry.type === 'MultiLineString') {
-					feature.geometry.coordinates.forEach((coords) => {
-						for (let i = 0; i < coords.length; i++) {
-							const c = coords[i]
-							tmpDist = lngLat.distanceTo(new LngLat(c[0], c[1]))
-							if (tmpDist < minDist) {
-								minDist = tmpDist
-								minDistPoint = [
-									...c,
-									coords[i - 1] ?? null,
-								]
-								minDistPointIndex = tmpIndex
-							}
-							tmpIndex++
-						}
-					})
-				}
-			})
-			// compute traveled distance
-			const useGlobalTrack = this.settings.global_track_colorization === '1'
-			tmpIndex = 0
-			let traveledDistance = 0
-			this.track.geojson.features.forEach((feature) => {
-				if (tmpIndex <= minDistPointIndex) {
-					if (feature.geometry.type === 'LineString') {
-						if (feature.geometry.coordinates.length > 0) {
-							if (!useGlobalTrack) {
-								traveledDistance = 0
-							}
-							const firstLinePoint = feature.geometry.coordinates[0]
-							let prevLatLng = new LngLat(firstLinePoint[0], firstLinePoint[1])
-							tmpIndex++
-							for (let i = 1; i < feature.geometry.coordinates.length && tmpIndex <= minDistPointIndex; i++) {
-								const c = feature.geometry.coordinates[i]
-								const curLatLng = new LngLat(c[0], c[1])
-								traveledDistance += prevLatLng.distanceTo(curLatLng)
-								prevLatLng = curLatLng
-								tmpIndex++
-							}
-						}
-					} else if (feature.geometry.type === 'MultiLineString') {
-						feature.geometry.coordinates.forEach((coords) => {
-							if (tmpIndex <= minDistPointIndex) {
-								if (!useGlobalTrack) {
-									traveledDistance = 0
-								}
-								const firstLinePoint = coords[0]
-								let prevLatLng = new LngLat(firstLinePoint[0], firstLinePoint[1])
-								tmpIndex++
-								for (let i = 1; i < coords.length && tmpIndex <= minDistPointIndex; i++) {
-									const c = coords[i]
-									const curLatLng = new LngLat(c[0], c[1])
-									traveledDistance += prevLatLng.distanceTo(curLatLng)
-									prevLatLng = curLatLng
-									tmpIndex++
-								}
-							}
-						})
-					}
-				}
-			})
-
-			console.debug('found', minDistPoint, 'traveled', traveledDistance)
-			return { minDistPoint, minDistPointIndex, traveledDistance }
+		getGhostRadius() {
+			return Math.max(this.lineWidth, 30)
 		},
-		showPointPopup(lngLat, persist = false) {
-			if (!this.track.geojson) {
+
+		setGhostRadius() {
+			if (this.map.getLayer(this.ghostPointsLayerId)) {
+				this.map.setPaintProperty(this.ghostPointsLayerId, 'circle-radius', this.getGhostRadius())
+			}
+		},
+
+		addGhostPoints() {
+			if (!this.track?.geojson) {
 				return
 			}
-			const { minDistPoint, minDistPointIndex, traveledDistance } = this.findPoint(lngLat)
-			if (minDistPoint !== null) {
-				const previousPoint = minDistPoint[minDistPoint.length - 1]
+			const entries = this.getTrackEntries()
+			this.map.addSource(this.ghostPointsLayerId, {
+				type: 'geojson',
+				data: {
+					type: 'FeatureCollection',
+					features: entries.map((entry, i) => {
+						return {
+							type: 'Feature',
+							geometry: {
+								coordinates: [entry.point[0], entry.point[1]],
+								type: 'Point',
+							},
+							properties: {
+								pointIndex: i,
+							},
+						}
+					}),
+				},
+			})
+			this.map.addLayer({
+				type: 'circle',
+				source: this.ghostPointsLayerId,
+				id: this.ghostPointsLayerId,
+				filter: ['==', '$type', 'Point'],
+				paint: {
+					'circle-opacity': 0,
+					'circle-radius': this.getGhostRadius(),
+				},
+			})
+		},
 
-				if (this.nonPersistentPopup) {
-					this.nonPersistentPopup.remove()
-				}
+		refreshGhostPoints() {
+			this.removeGhostPoints()
+			this.addGhostPoints()
+		},
 
-				const containerClass = persist ? 'class="with-button"' : ''
-				const dataHtml = (minDistPoint[3] === null && minDistPoint[2] === null)
-					? t('gpxpod', 'No data')
-					: (minDistPoint[3] !== null ? ('<strong>' + t('gpxpod', 'Date') + '</strong>: ' + moment.unix(minDistPoint[3]).format('YYYY-MM-DD HH:mm:ss (Z)') + '<br>') : '')
-						+ (minDistPoint[2] !== null
-							? ('<strong>' + t('gpxpod', 'Altitude') + '</strong>: ' + metersToElevation(minDistPoint[2], this.settings.distance_unit) + '<br>')
-							: '')
-						+ (minDistPoint[3] !== null && previousPoint !== null && previousPoint[3] !== null
-							? ('<strong>' + t('gpxpod', 'Speed') + '</strong>: ' + kmphToSpeed(this.getPointSpeed(minDistPoint), this.settings.distance_unit) + '<br>')
-							: '')
-						+ (traveledDistance
-							? ('<strong>' + t('gpxpod', 'Traveled distance') + '</strong>: ' + metersToDistance(traveledDistance, this.settings.distance_unit))
-							: '')
-						+ this.getExtensionsPopupText(minDistPoint)
-						+ (persist
-							? '<br><button class="cutBefore" title="' + t('gpxpod', 'Remove all points before this one and save the result in a new file') + '">'
-							+ t('gpxpod', 'Cut before') + '</button>'
-							+ '<button class="cutAfter" title="' + t('gpxpod', 'Remove all points after this one and save the result in a new file') + '">'
-							+ t('gpxpod', 'Cut after') + '</button>'
-							: '')
-				const html = '<div ' + containerClass + ' style="border-color: ' + this.track.color + ';">'
-					+ dataHtml
-					+ '</div>'
-				const popup = new Popup({
-					className: persist ? 'transparent less-transparent' : 'transparent',
-					closeButton: persist,
-					closeOnClick: !persist,
-					closeOnMove: !persist,
+		removeGhostPoints() {
+			if (this.map.getLayer(this.ghostPointsLayerId)) {
+				this.map.removeLayer(this.ghostPointsLayerId)
+			}
+			if (this.map.getSource(this.ghostPointsLayerId)) {
+				this.map.removeSource(this.ghostPointsLayerId)
+			}
+			this.trackEntries = null
+			this.removeTemporaryMarker()
+			this.removeTemporaryPopup()
+		},
+
+		/**
+		 * Flat list of track points, one entry per global point index, cached
+		 * until the ghost points are rebuilt: { point, previous } where point
+		 * is the raw coordinate array [lng, lat, elevation, timestamp, extensions]
+		 * and previous the raw coordinate array of the previous point in the
+		 * same line (null at line starts).
+		 */
+		getTrackEntries() {
+			if (!this.trackEntries) {
+				const entries = []
+				this.track?.geojson?.features.forEach((feature) => {
+					if (feature.geometry.type === 'LineString') {
+						this.pushLineEntries(entries, feature.geometry.coordinates)
+					} else if (feature.geometry.type === 'MultiLineString') {
+						feature.geometry.coordinates.forEach((coords) => {
+							this.pushLineEntries(entries, coords)
+						})
+					}
 				})
-					.setLngLat([minDistPoint[0], minDistPoint[1]])
-					.setHTML(html)
-					.addTo(this.map)
-				if (persist) {
-					this.popups.push(popup)
-					const cutBeforeButton = popup.getElement().querySelector('.cutBefore')
-					cutBeforeButton.addEventListener('click', async (event) => {
-						console.debug('[gpxpod] cut before', minDistPoint, this.track)
-						const req = {
-							before: minDistPoint[3],
-						}
-						const url = generateUrl('/apps/gpxpod/tracks/{trackId}/cut', { trackId: this.track.id })
-						axios.post(url, req).then((response) => {
-							console.debug('[gpxpod] cut before response', response.data)
-							emit('track-add', { directoryId: this.track.directoryId, track: response.data })
-							showSuccess(t('gpxpod', 'New track created: {trackPath}', { trackPath: response.data.trackpath }))
-						}).catch((error) => {
-							console.error(error)
-							showError(t('gpxpod', 'Failed to cut track'))
-						})
-					})
-					const cutAfterButton = popup.getElement().querySelector('.cutAfter')
-					cutAfterButton.addEventListener('click', async (event) => {
-						console.debug('[gpxpod] cut after', minDistPoint, this.track)
-						const req = {
-							after: minDistPoint[3],
-						}
-						const url = generateUrl('/apps/gpxpod/tracks/{trackId}/cut', { trackId: this.track.id })
-						axios.post(url, req).then((response) => {
-							console.debug('[gpxpod] cut after response', response.data)
-							emit('track-add', { directoryId: this.track.directoryId, track: response.data })
-							showSuccess(t('gpxpod', 'New track created: {trackPath}', { trackPath: response.data.trackpath }))
-						}).catch((error) => {
-							console.error(error)
-							showError(t('gpxpod', 'Failed to cut track'))
-						})
-					})
-				} else {
-					emit('track-point-hover', { trackId: this.track.id, pointIndex: minDistPointIndex })
-					this.nonPersistentPopup = popup
+				this.trackEntries = entries
+			}
+			return this.trackEntries
+		},
+
+		pushLineEntries(entries, coords) {
+			coords.forEach((c, i) => {
+				entries.push({
+					point: c,
+					previous: i > 0 ? coords[i - 1] : null,
+				})
+			})
+		},
+
+		/**
+		 * Traveled distance (meters) up to the given global point index. It
+		 * resets at each line start unless global track colorization is enabled.
+		 */
+		getTraveledDistance(pointIndex) {
+			const entries = this.getTrackEntries()
+			if (pointIndex === null || pointIndex >= entries.length) {
+				return 0
+			}
+			const useGlobalTrack = this.settings.global_track_colorization === '1'
+			let distance = 0
+			let prevLngLat = null
+			for (let i = 0; i <= pointIndex; i++) {
+				const { point, previous } = entries[i]
+				const curLngLat = new LngLat(point[0], point[1])
+				if (previous === null) {
+					if (!useGlobalTrack) {
+						distance = 0
+					}
+					prevLngLat = curLngLat
+					continue
 				}
+				if (prevLngLat !== null) {
+					distance += prevLngLat.distanceTo(curLngLat)
+				}
+				prevLngLat = curLngLat
+			}
+			return distance
+		},
+
+		/**
+		 * Global index of the track point closest to the given position, used
+		 * when no ghost point is under the cursor (click between points).
+		 */
+		findPoint(lngLat) {
+			const entries = this.getTrackEntries()
+			let minDist = Infinity
+			let minDistPointIndex = null
+			entries.forEach((entry, i) => {
+				const dist = lngLat.distanceTo(new LngLat(entry.point[0], entry.point[1]))
+				if (dist < minDist) {
+					minDist = dist
+					minDistPointIndex = i
+				}
+			})
+			return { minDistPointIndex }
+		},
+
+		// among the hovered features, use the ghost point closest to the cursor
+		getHoveredPoint(e) {
+			let bestPointIndex = null
+			let minDist = Infinity
+			e.features?.forEach(feature => {
+				const pointIndex = feature.properties?.pointIndex
+				if (pointIndex === undefined || pointIndex === null) {
+					return
+				}
+				const entry = this.getTrackEntries()[pointIndex]
+				if (entry === undefined) {
+					return
+				}
+				const dist = e.lngLat.distanceTo(new LngLat(entry.point[0], entry.point[1]))
+				if (dist < minDist) {
+					minDist = dist
+					bestPointIndex = pointIndex
+				}
+			})
+			return bestPointIndex === null
+				? null
+				: { pointIndex: bestPointIndex }
+		},
+
+		showPointPopupAtIndex(pointIndex, persist = false) {
+			const entries = this.getTrackEntries()
+			const entry = entries[pointIndex]
+			if (entry === undefined) {
+				return
+			}
+			const point = entry.point
+			const previousPoint = entry.previous
+			const traveledDistance = this.getTraveledDistance(pointIndex)
+
+			if (this.nonPersistentPopup) {
+				this.nonPersistentPopup.remove()
+				this.nonPersistentPopup = null
+			}
+
+			const containerClass = persist ? 'class="with-button"' : ''
+			const dataHtml = (point[3] === null && point[2] === null)
+				? t('gpxpod', 'No data')
+				: (point[3] !== null ? ('<strong>' + t('gpxpod', 'Date') + '</strong>: ' + moment.unix(point[3]).format('YYYY-MM-DD HH:mm:ss (Z)') + '<br>') : '')
+					+ (point[2] !== null
+						? ('<strong>' + t('gpxpod', 'Altitude') + '</strong>: ' + metersToElevation(point[2], this.settings.distance_unit) + '<br>')
+						: '')
+					+ (point[3] !== null && previousPoint !== null && previousPoint[3] !== null
+						? ('<strong>' + t('gpxpod', 'Speed') + '</strong>: ' + kmphToSpeed(this.getPointSpeed(point, previousPoint), this.settings.distance_unit) + '<br>')
+						: '')
+					+ (traveledDistance
+						? ('<strong>' + t('gpxpod', 'Traveled distance') + '</strong>: ' + metersToDistance(traveledDistance, this.settings.distance_unit))
+						: '')
+					+ this.getExtensionsPopupText(point)
+					+ (persist
+						? '<br><button class="cutBefore" title="' + t('gpxpod', 'Remove all points before this one and save the result in a new file') + '">'
+						+ t('gpxpod', 'Cut before') + '</button>'
+						+ '<button class="cutAfter" title="' + t('gpxpod', 'Remove all points after this one and save the result in a new file') + '">'
+						+ t('gpxpod', 'Cut after') + '</button>'
+						: '')
+			const html = '<div ' + containerClass + ' style="border-color: ' + this.color + ';">'
+				+ dataHtml
+				+ '</div>'
+			// anchor the temporary popup aside so it does not cover the marker
+			// the cursor is on, which would make it flicker
+			const popup = new Popup({
+				className: persist ? 'transparent less-transparent' : 'transparent',
+				anchor: persist ? undefined : 'right',
+				offset: persist ? undefined : 10,
+				closeButton: persist,
+				closeOnClick: !persist,
+				closeOnMove: !persist,
+			})
+				.setLngLat([point[0], point[1]])
+				.setHTML(html)
+				.addTo(this.map)
+			if (persist) {
+				this.storePersistentPopup(pointIndex, popup)
+				const cutBeforeButton = popup.getElement().querySelector('.cutBefore')
+				cutBeforeButton.addEventListener('click', async (event) => {
+					console.debug('[gpxpod] cut before', point, this.track)
+					const req = {
+						before: point[3],
+					}
+					const url = generateUrl('/apps/gpxpod/tracks/{trackId}/cut', { trackId: this.track.id })
+					axios.post(url, req).then((response) => {
+						console.debug('[gpxpod] cut before response', response.data)
+						emit('track-add', { directoryId: this.track.directoryId, track: response.data })
+						showSuccess(t('gpxpod', 'New track created: {trackPath}', { trackPath: response.data.trackpath }))
+					}).catch((error) => {
+						console.error(error)
+						showError(t('gpxpod', 'Failed to cut track'))
+					})
+				})
+				const cutAfterButton = popup.getElement().querySelector('.cutAfter')
+				cutAfterButton.addEventListener('click', async (event) => {
+					console.debug('[gpxpod] cut after', point, this.track)
+					const req = {
+						after: point[3],
+					}
+					const url = generateUrl('/apps/gpxpod/tracks/{trackId}/cut', { trackId: this.track.id })
+					axios.post(url, req).then((response) => {
+						console.debug('[gpxpod] cut after response', response.data)
+						emit('track-add', { directoryId: this.track.directoryId, track: response.data })
+						showSuccess(t('gpxpod', 'New track created: {trackPath}', { trackPath: response.data.trackpath }))
+					}).catch((error) => {
+						console.error(error)
+						showError(t('gpxpod', 'Failed to cut track'))
+					})
+				})
+			} else {
+				this.nonPersistentPopup = popup
 			}
 		},
+
+		/**
+		 * Move the temporary marker to the hovered point. The popup only shows
+		 * up when hovering this marker, not the line itself.
+		 */
+		showHoverMarker(hovered) {
+			if (!hovered || this.hoveringAMarker) {
+				return
+			}
+			this.addMarker(hovered.pointIndex)
+		},
+
+		addMarker(pointIndex) {
+			this.removeTemporaryMarker()
+			const entry = this.getTrackEntries()[pointIndex]
+			if (entry === undefined) {
+				return
+			}
+			const point = entry.point
+			const el = document.createElement('div')
+			const markerDiameter = 3 * this.lineWidth
+			el.className = 'track-point-marker'
+			el.style.backgroundColor = this.color
+			el.style.width = markerDiameter + 'px'
+			el.style.height = markerDiameter + 'px'
+			el.style.borderRadius = '50%'
+			if (this.border) {
+				const borderWidth = 0.1 * markerDiameter
+				el.style.border = borderWidth + 'px solid ' + this.borderColor
+			}
+			el.style.cursor = 'pointer'
+
+			const marker = new Marker({ anchor: 'center', element: el })
+				.setLngLat([point[0], point[1]])
+				.setOpacity(this.opacity)
+				.addTo(this.map)
+			marker.pointIndex = pointIndex
+			this.nonPersistentMarker = marker
+
+			el.addEventListener('mouseenter', () => {
+				this.hoveringAMarker = true
+				this.removeTemporaryPopup()
+				// no temp popup when a persistent one is there for this point
+				if (this.popups.some(p => p.pointIndex === pointIndex)) {
+					return
+				}
+				this.showPointPopupAtIndex(pointIndex, false)
+			})
+			el.addEventListener('mouseleave', () => {
+				this.hoveringAMarker = false
+				this.removeTemporaryPopup()
+			})
+			el.addEventListener('click', (e) => {
+				this.removeTemporaryPopup()
+				this.showPointPopupAtIndex(pointIndex, true)
+				e.preventDefault()
+				e.stopPropagation()
+			})
+		},
+
+		removeTemporaryMarker() {
+			if (this.nonPersistentMarker) {
+				this.nonPersistentMarker.remove()
+				this.nonPersistentMarker = null
+			}
+		},
+
 		getExtensionsPopupText(point) {
 			if (point[4]?.unsupported) {
 				const unsupported = point[4].unsupported
@@ -216,21 +386,44 @@ export default {
 			}
 			return ''
 		},
-		clearPopups() {
+
+		storePersistentPopup(pointIndex, popup) {
+			this.removePersistentPopup(pointIndex)
+			this.popups.push({ pointIndex, popup })
+			popup.on('close', () => {
+				this.removePersistentPopup(pointIndex)
+			})
+		},
+
+		removePersistentPopup(pointIndex) {
+			const i = this.popups.findIndex(p => p.pointIndex === pointIndex)
+			if (i !== -1) {
+				const [removed] = this.popups.splice(i, 1)
+				removed.popup.remove()
+			}
+		},
+
+		removeTemporaryPopup() {
 			if (this.nonPersistentPopup) {
 				this.nonPersistentPopup.remove()
+				this.nonPersistentPopup = null
 			}
-			this.popups.forEach(p => {
-				p.remove()
+		},
+
+		clearPopups() {
+			this.removeTemporaryPopup()
+			// iterate a copy, closing a popup prunes it from this.popups
+			;[...this.popups].forEach(p => {
+				p.popup.remove()
 			})
 			this.popups = []
 		},
-		getPointSpeed(p) {
-			const previousPoint = p[p.length - 1]
+
+		getPointSpeed(point, previousPoint) {
 			const ll1 = new LngLat(previousPoint[0], previousPoint[1])
 			const ts1 = previousPoint[3]
-			const ll2 = new LngLat(p[0], p[1])
-			const ts2 = p[3]
+			const ll2 = new LngLat(point[0], point[1])
+			const ts2 = point[3]
 			if (ts1 === null || ts2 === null) {
 				return null
 			}
@@ -244,37 +437,58 @@ export default {
 			}
 			return distance / time * 3.6
 		},
-		onMouseEnterPointInfo(e) {
+
+		onMouseMovePointInfo(e) {
 			if (measureState.active) {
 				return
 			}
 			this.map.getCanvas().style.cursor = 'pointer'
-			this.showPointPopup(e.lngLat, false)
+			const hovered = this.getHoveredPoint(e)
+			if (hovered === null || this.nonPersistentMarker?.pointIndex === hovered.pointIndex) {
+				return
+			}
+			this.showHoverMarker(hovered)
+			emit('track-point-hover', { trackId: this.track.id, pointIndex: hovered.pointIndex })
 		},
-		onMouseLeavePointInfo(e) {
+
+		onMouseLeavePointInfo() {
 			if (measureState.active) {
 				return
 			}
 			this.map.getCanvas().style.cursor = ''
-			if (this.nonPersistentPopup) {
-				this.nonPersistentPopup.remove()
-			}
 		},
+
 		onClickPointInfo(e) {
 			if (measureState.active) {
 				return
 			}
-			this.showPointPopup(e.lngLat, true)
+			const hovered = this.getHoveredPoint(e)
+			const pointIndex = hovered !== null
+				? hovered.pointIndex
+				: this.findPoint(e.lngLat).minDistPointIndex
+			if (pointIndex !== null) {
+				this.showPointPopupAtIndex(pointIndex, true)
+			}
 		},
+
+		onMapClicked() {
+			this.removeTemporaryMarker()
+		},
+
 		listenToPointInfoEvents() {
-			this.map.on('click', this.invisibleBorderLayerId, this.onClickPointInfo)
-			this.map.on('mouseenter', this.invisibleBorderLayerId, this.onMouseEnterPointInfo)
-			this.map.on('mouseleave', this.invisibleBorderLayerId, this.onMouseLeavePointInfo)
+			const layerIds = [this.ghostPointsLayerId, this.invisibleBorderLayerId].filter(Boolean)
+			this.map.on('click', layerIds, this.onClickPointInfo)
+			this.map.on('mousemove', layerIds, this.onMouseMovePointInfo)
+			this.map.on('mouseleave', layerIds, this.onMouseLeavePointInfo)
+			this.map.on('click', this.onMapClicked)
 		},
+
 		releasePointInfoEvents() {
-			this.map.off('click', this.invisibleBorderLayerId, this.onClickPointInfo)
-			this.map.off('mouseenter', this.invisibleBorderLayerId, this.onMouseEnterPointInfo)
-			this.map.off('mouseleave', this.invisibleBorderLayerId, this.onMouseLeavePointInfo)
+			const layerIds = [this.ghostPointsLayerId, this.invisibleBorderLayerId].filter(Boolean)
+			this.map.off('click', layerIds, this.onClickPointInfo)
+			this.map.off('mousemove', layerIds, this.onMouseMovePointInfo)
+			this.map.off('mouseleave', layerIds, this.onMouseLeavePointInfo)
+			this.map.off('click', this.onMapClicked)
 		},
 	},
 }

@@ -231,6 +231,7 @@ export default {
 			if (source) {
 				source.setData(this.trackGeojsonData)
 				this.updateSegmentLayers()
+				this.refreshGhostPoints()
 			}
 		},
 		colorCriteria() {
@@ -398,6 +399,7 @@ export default {
 			if (this.map.getLayer(this.invisibleBorderLayerId)) {
 				this.map.removeLayer(this.invisibleBorderLayerId)
 			}
+			this.removeGhostPoints()
 			this.removeBorder()
 			this.removeLine()
 			if (this.map.getSource(this.layerId)) {
@@ -509,6 +511,7 @@ export default {
 				this.drawBorder()
 			}
 			this.updateSegmentLayers()
+			this.addGhostPoints()
 
 			this.ready = true
 		},
