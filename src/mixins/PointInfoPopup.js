@@ -11,7 +11,7 @@ import { emit } from '@nextcloud/event-bus'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { showSuccess, showError } from '@nextcloud/dialogs'
-import { measureState, lngLatDistance } from '../mapUtils.js'
+import { measureState, lngLatDistance, setPaintPropertyAndRepaint } from '../mapUtils.js'
 
 export default {
 	data() {
@@ -61,7 +61,7 @@ export default {
 
 		setGhostRadius() {
 			if (this.map.getLayer(this.ghostPointsLayerId)) {
-				this.map.setPaintProperty(this.ghostPointsLayerId, 'circle-radius', this.getGhostRadius())
+				setPaintPropertyAndRepaint(this.map, this.ghostPointsLayerId, 'circle-radius', this.getGhostRadius())
 			}
 		},
 

@@ -9,7 +9,7 @@ import BringTrackToTop from '../../mixins/BringTrackToTop.js'
 import AddWaypoints from '../../mixins/AddWaypoints.js'
 import LineDirectionArrows from '../../mixins/LineDirectionArrows.js'
 import { COLOR_CRITERIAS, getColorHueInInterval } from '../../constants.js'
-import { getPaces, lngLatDistance } from '../../mapUtils.js'
+import { getPaces, lngLatDistance, setPaintPropertyAndRepaint } from '../../mapUtils.js'
 
 export default {
 	name: 'TrackGradientColorPointsPerSegment',
@@ -362,22 +362,22 @@ export default {
 		setNormalLineWidth() {
 			this.currentSegments.forEach((i) => {
 				if (this.map.getLayer(this.segmentLayerId(i))) {
-					this.map.setPaintProperty(this.segmentLayerId(i), 'line-width', this.lineWidth)
+					setPaintPropertyAndRepaint(this.map, this.segmentLayerId(i), 'line-width', this.lineWidth)
 				}
 			})
 			if (this.map.getLayer(this.borderLayerId)) {
-				this.map.setPaintProperty(this.borderLayerId, 'line-width', this.lineWidth * 0.3)
-				this.map.setPaintProperty(this.borderLayerId, 'line-gap-width', this.lineWidth)
+				setPaintPropertyAndRepaint(this.map, this.borderLayerId, 'line-width', this.lineWidth * 0.3)
+				setPaintPropertyAndRepaint(this.map, this.borderLayerId, 'line-gap-width', this.lineWidth)
 			}
 		},
 		setNormalOpacity() {
 			this.currentSegments.forEach((i) => {
 				if (this.map.getLayer(this.segmentLayerId(i))) {
-					this.map.setPaintProperty(this.segmentLayerId(i), 'line-opacity', this.opacity)
+					setPaintPropertyAndRepaint(this.map, this.segmentLayerId(i), 'line-opacity', this.opacity)
 				}
 			})
 			if (this.map.getLayer(this.borderLayerId)) {
-				this.map.setPaintProperty(this.borderLayerId, 'line-opacity', this.opacity)
+				setPaintPropertyAndRepaint(this.map, this.borderLayerId, 'line-opacity', this.opacity)
 			}
 		},
 		remove() {
@@ -442,7 +442,7 @@ export default {
 			for (let i = 0; i < nbSegments; i++) {
 				const layerId = this.segmentLayerId(i)
 				if (this.map.getLayer(layerId)) {
-					this.map.setPaintProperty(layerId, 'line-gradient', this.getGradientExpression(this.segmentSteps[i]))
+					setPaintPropertyAndRepaint(this.map, layerId, 'line-gradient', this.getGradientExpression(this.segmentSteps[i]))
 				} else {
 					this.addSegmentLayer(i)
 					added = true

@@ -8,6 +8,7 @@ import PointInfoPopup from '../../mixins/PointInfoPopup.js'
 import BringTrackToTop from '../../mixins/BringTrackToTop.js'
 import AddWaypoints from '../../mixins/AddWaypoints.js'
 import LineDirectionArrows from '../../mixins/LineDirectionArrows.js'
+import { setPaintPropertyAndRepaint } from '../../mapUtils.js'
 
 export default {
 	name: 'TrackSingleColor',
@@ -111,7 +112,7 @@ export default {
 	watch: {
 		color(newVal) {
 			if (this.map.getLayer(this.layerId)) {
-				this.map.setPaintProperty(this.layerId, 'line-color', newVal)
+				setPaintPropertyAndRepaint(this.map, this.layerId, 'line-color', newVal)
 			}
 		},
 		onTop(newVal) {
@@ -135,10 +136,10 @@ export default {
 		},
 		opacity() {
 			if (this.map.getLayer(this.layerId)) {
-				this.map.setPaintProperty(this.layerId, 'line-opacity', this.opacity)
+				setPaintPropertyAndRepaint(this.map, this.layerId, 'line-opacity', this.opacity)
 			}
 			if (this.map.getLayer(this.borderLayerId)) {
-				this.map.setPaintProperty(this.borderLayerId, 'line-opacity', this.opacity)
+				setPaintPropertyAndRepaint(this.map, this.borderLayerId, 'line-opacity', this.opacity)
 			}
 		},
 		lineWidth() {
@@ -170,11 +171,11 @@ export default {
 		},
 		setNormalLineWidth() {
 			if (this.map.getLayer(this.layerId)) {
-				this.map.setPaintProperty(this.layerId, 'line-width', this.lineWidth)
+				setPaintPropertyAndRepaint(this.map, this.layerId, 'line-width', this.lineWidth)
 			}
 			if (this.map.getLayer(this.borderLayerId)) {
-				this.map.setPaintProperty(this.borderLayerId, 'line-width', this.lineWidth * 0.3)
-				this.map.setPaintProperty(this.borderLayerId, 'line-gap-width', this.lineWidth)
+				setPaintPropertyAndRepaint(this.map, this.borderLayerId, 'line-width', this.lineWidth * 0.3)
+				setPaintPropertyAndRepaint(this.map, this.borderLayerId, 'line-gap-width', this.lineWidth)
 			}
 		},
 		remove() {

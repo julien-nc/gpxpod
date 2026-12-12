@@ -10,7 +10,7 @@ import { metersToDistance, metersToElevation, formatDuration } from '../../utils
 
 import { basename } from '@nextcloud/paths'
 import { Marker, Popup } from 'maplibre-gl'
-import { measureState, lngLatDistance } from '../../mapUtils.js'
+import { measureState, lngLatDistance, setPaintPropertyAndRepaint } from '../../mapUtils.js'
 
 export default {
 	name: 'ComparisonTrack',
@@ -104,7 +104,7 @@ export default {
 	watch: {
 		color(newVal) {
 			if (this.map.getLayer(this.layerId)) {
-				this.map.setPaintProperty(this.layerId, 'line-color', newVal)
+				setPaintPropertyAndRepaint(this.map, this.layerId, 'line-color', newVal)
 			}
 		},
 		onTop(newVal) {
@@ -170,7 +170,7 @@ export default {
 
 		setGhostRadius() {
 			if (this.map.getLayer(this.ghostPointsLayerId)) {
-				this.map.setPaintProperty(this.ghostPointsLayerId, 'circle-radius', this.getGhostRadius())
+				setPaintPropertyAndRepaint(this.map, this.ghostPointsLayerId, 'circle-radius', this.getGhostRadius())
 			}
 		},
 
