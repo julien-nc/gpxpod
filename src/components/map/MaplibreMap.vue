@@ -589,8 +589,13 @@ export default {
 		},
 		loadVectorImage(imgKey) {
 			return new Promise((resolve, reject) => {
-				const svgIcon = new Image(41, 41)
+				const svgIcon = new Image()
 				svgIcon.onload = () => {
+					// scale the icon to a reference height of 41px, preserving the
+					// SVG aspect ratio instead of stretching it to a square
+					const ratio = svgIcon.naturalWidth / svgIcon.naturalHeight
+					svgIcon.width = Math.round(41 * ratio)
+					svgIcon.height = 41
 					this.map.addImage(imgKey, svgIcon)
 					resolve()
 				}
