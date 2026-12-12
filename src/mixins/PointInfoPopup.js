@@ -4,7 +4,8 @@
  */
 import { LngLat, Marker, Popup } from 'maplibre-gl'
 import moment from '@nextcloud/moment'
-import { metersToDistance, metersToElevation, kmphToSpeed, formatExtensionKey, formatExtensionValue } from '../utils.js'
+import { basename } from '@nextcloud/paths'
+import { metersToDistance, metersToElevation, kmphToSpeed, formatExtensionKey, formatExtensionValue, escapeHtml } from '../utils.js'
 import { emit } from '@nextcloud/event-bus'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
@@ -236,9 +237,12 @@ export default {
 			}
 
 			const containerClass = persist ? 'class="with-button"' : ''
+			const trackNameHtml = '<strong>' + t('gpxpod', 'Track') + '</strong>: '
+				+ escapeHtml(basename(this.track.trackpath ?? '')) + '<br>'
 			const dataHtml = (point[3] === null && point[2] === null)
-				? t('gpxpod', 'No data')
-				: (point[3] !== null ? ('<strong>' + t('gpxpod', 'Date') + '</strong>: ' + moment.unix(point[3]).format('YYYY-MM-DD HH:mm:ss (Z)') + '<br>') : '')
+				? trackNameHtml + t('gpxpod', 'No data')
+				: trackNameHtml
+					+ (point[3] !== null ? ('<strong>' + t('gpxpod', 'Date') + '</strong>: ' + moment.unix(point[3]).format('YYYY-MM-DD HH:mm:ss (Z)') + '<br>') : '')
 					+ (point[2] !== null
 						? ('<strong>' + t('gpxpod', 'Altitude') + '</strong>: ' + metersToElevation(point[2], this.settings.distance_unit) + '<br>')
 						: '')
