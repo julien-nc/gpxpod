@@ -10,13 +10,13 @@ GpxPod:
 * 📏 suporta sistemas de medidas métricas, inglesas e náuticas
 * 🗠 draws interactive chart for elevation, speed, pace or any extension data
 * 🗠 use line gradient color for track lines with speed, elevation, pace or any extension data
-* 🗠 shows track statistics
-* 🖻 displays geotagged pictures
-* 🖧 generates public links pointing to a track/folder
+* 🗠 mostrar estatísticas de trilha
+* Mostra imagens geotagadas
+* 🖧 gera links públicos apontando para uma trilha/pasta
 * 🗠 can correct tracks elevations using SRTM data
-* ⚖ can make global comparison of multiple tracks
+* ⚖️ pode fazer uma comparação global de várias faixas
 * ⚖ can make visual pair comparison of divergent parts of similar tracks
-* 🀆 allows users to add personal map tile servers
+* 🀆 permite que os usuários adicionem servidores de mapas pessoais
 * 🖍 allows user to manually choose line color for each track
 * 🔒 funciona com pasta de dados criptografados (criptografia do lado do servidor)
 * 🍂 proudly uses Leaflet and MapLibre GL
