@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: gpxpod\n"
 "Report-Msgid-Bugs-To: translations\\@example.com\n"
 "POT-Creation-Date: 2026-12-05 01:24+0100\n"
-"PO-Revision-Date: 2026-12-05 00:25\n"
+"PO-Revision-Date: 2026-12-14 23:13\n"
 "Last-Translator: \n"
 "Language-Team: Portuguese, Brazilian\n"
 "Language: pt_BR\n"
@@ -50,7 +50,7 @@ msgstr ""
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:2500
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:4400
 msgid "Download"
-msgstr ""
+msgstr "Download"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/lib/Controller/PageController.php:521
 msgid "Track or directory has never been accessed by its owner"
@@ -62,12 +62,12 @@ msgstr ""
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/lib/Service/MapService.php:636
 msgid "Bad credentials"
-msgstr ""
+msgstr "Credenciais inválidas"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/lib/Settings/AdminSection.php:39
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialAppInfoFakeDummyForL10nScript.php:2
 msgid "GpxPod"
-msgstr ""
+msgstr "GpxPod"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialAppInfoFakeDummyForL10nScript.php:3
 msgid " "
@@ -132,7 +132,7 @@ msgstr ""
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:958
 msgid "Failed to save settings"
-msgstr ""
+msgstr "Erro ao salvar configurações"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:975
 msgid "Failed to delete tile server"
@@ -168,17 +168,17 @@ msgstr ""
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1028
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1840
 msgid "Remove all directories"
-msgstr ""
+msgstr "Remover todos os diretórios"
 
 #. TRANSLATORS src/App.vue:86
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1030
 msgid "Cancel"
-msgstr ""
+msgstr "Cancelar"
 
 #. TRANSLATORS src/App.vue:89
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1032
 msgid "Remove"
-msgstr ""
+msgstr "Remover"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1227
 msgid "You can create an API key on {maptilerLink}"
@@ -231,7 +231,7 @@ msgstr ""
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1356
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1364
 msgid "For example: {example}"
-msgstr ""
+msgstr "Por exemplo: {example}"
 
 #. TRANSLATORS src/components/AdminSettings.vue:48
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1358
@@ -264,7 +264,7 @@ msgstr ""
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1485
 msgid "Cumulative total duration"
-msgstr ""
+msgstr "Duração total acumulada"
 
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:1490
 #: /home/julien/html/dev/server/apps-extra/gpxpod/specialVueFakeDummyForL10nScript.js:4027
