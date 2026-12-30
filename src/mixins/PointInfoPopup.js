@@ -260,7 +260,7 @@ export default {
 						+ '<button class="cutAfter" title="' + t('gpxpod', 'Remove all points after this one and save the result in a new file') + '">'
 						+ t('gpxpod', 'Cut after') + '</button>'
 						: '')
-			const html = '<div ' + containerClass + ' style="border-color: ' + this.color + ';">'
+			const html = '<div ' + containerClass + ' style="border-color: ' + escapeHtml(this.color) + ';">'
 				+ dataHtml
 				+ '</div>'
 			// anchor the temporary popup aside so it does not cover the marker
@@ -386,7 +386,8 @@ export default {
 				const unsupported = point[4].unsupported
 				return '<br>'
 					+ Object.keys(unsupported).map(extKey => {
-						return '<strong>' + formatExtensionKey(extKey) + '</strong>: ' + formatExtensionValue(extKey, unsupported[extKey], this.settings.distance_unit)
+						return '<strong>' + escapeHtml(formatExtensionKey(extKey)) + '</strong>: '
+							+ escapeHtml(String(formatExtensionValue(extKey, unsupported[extKey], this.settings.distance_unit)))
 					}).join('<br>')
 			}
 			return ''

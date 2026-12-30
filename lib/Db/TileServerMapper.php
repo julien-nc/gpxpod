@@ -166,7 +166,8 @@ class TileServerMapper extends QBMapper {
 		$tileServer->setType($type);
 		$tileServer->setName($name);
 		$tileServer->setUrl($url);
-		$tileServer->setAttribution($attribution);
+		// the attribution is rendered as HTML by the map client, only plain text is stored
+		$tileServer->setAttribution($attribution !== null ? strip_tags($attribution) : null);
 		$tileServer->setMinZoom($minZoom);
 		$tileServer->setMaxZoom($maxZoom);
 		/** @var TileServer $createdTileServer */
@@ -197,7 +198,8 @@ class TileServerMapper extends QBMapper {
 		$tileServer->setName($name);
 		$tileServer->setUrl($url);
 		$tileServer->setType($type);
-		$tileServer->setAttribution($attribution);
+		// the attribution is rendered as HTML by the map client, only plain text is stored
+		$tileServer->setAttribution($attribution !== null ? strip_tags($attribution) : null);
 		$tileServer->setMinZoom($minZoom);
 		$tileServer->setMaxZoom($maxZoom);
 		return $this->update($tileServer);

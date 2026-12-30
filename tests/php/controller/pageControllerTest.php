@@ -536,6 +536,13 @@ class PageControllerTest extends TestCase {
 		$status = $resp->getStatus();
 		$this->assertEquals(200, $status);
 
+		// invalid colors are rejected and not stored
+		$resp = $this->pageController->updateTrack($trackId, null, 'red"><img');
+		$status = $resp->getStatus();
+		$this->assertEquals(400, $status);
+		$dbTrack = $this->container->get(TrackMapper::class)->getTrackOfUser($trackId, 'test');
+		$this->assertEquals('#ff0000', $dbTrack->getColor());
+
 		$resp = $this->pageController->updateTrack(99999, true);
 		$status = $resp->getStatus();
 		$this->assertEquals(400, $status);
@@ -702,8 +709,8 @@ class PageControllerTest extends TestCase {
 	}
 
 	private function getProvidedGpxpodState(): ?array {
-		$states = $this->container->get(IInitialStateService::class)->getInitialStates();
-		return json_decode($states['gpxpod-gpxpod-state'] ?? 'null', true);
+		$states = json_decode($this->container->get(IInitialStateService::class)->getInitialStatesJson(), true);
+		return $states['gpxpod']['gpxpod-state'] ?? null;
 	}
 
 	public function testPublicPageInitialState(): void {

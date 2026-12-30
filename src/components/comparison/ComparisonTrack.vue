@@ -6,7 +6,7 @@
 import WatchLineBorderColor from '../../mixins/WatchLineBorderColor.js'
 import BringTrackToTop from '../../mixins/BringTrackToTop.js'
 
-import { metersToDistance, metersToElevation, formatDuration } from '../../utils.js'
+import { metersToDistance, metersToElevation, formatDuration, escapeHtml } from '../../utils.js'
 
 import { basename } from '@nextcloud/paths'
 import { Marker, Popup } from 'maplibre-gl'
@@ -402,7 +402,7 @@ export default {
 			}
 			const content = this.getPopupContent(entry.props)
 			const containerClass = persist ? 'class="with-button"' : ''
-			const html = '<div ' + containerClass + ' style="border-color: ' + this.color + ';">' + content + '</div>'
+			const html = '<div ' + containerClass + ' style="border-color: ' + escapeHtml(this.color) + ';">' + content + '</div>'
 			// anchor the temporary popup aside so it does not cover the marker
 			// the cursor is on, which would make it flicker
 			const popup = new Popup({

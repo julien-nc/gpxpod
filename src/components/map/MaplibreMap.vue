@@ -146,7 +146,7 @@ import {
 	getOpenFreeMapStyles,
 	getTerrainSource,
 } from '../../tileServers.js'
-import { kmphToSpeed, metersToElevation, metersToDistance, minPerKmToPace, formatExtensionKey, formatExtensionValue } from '../../utils.js'
+import { kmphToSpeed, metersToElevation, metersToDistance, minPerKmToPace, formatExtensionKey, formatExtensionValue, escapeHtml } from '../../utils.js'
 import { mapImages, mapVectorImages, webglSupported } from '../../mapUtils.js'
 import { MousePositionControl, TileControl, TerrainControl, GlobeControl, ImageControl, MeasureControl } from '../../mapControls.js'
 import { maplibreForwardGeocode } from '../../nominatimGeocoder.js'
@@ -918,8 +918,8 @@ export default {
 						? ('<strong>' + t('gpxpod', 'Traveled distance') + '</strong>: ' + metersToDistance(extraPointInfo.traveledDistance, this.settings.distance_unit))
 						: '')
 					+ (extraPointInfo.extension
-						? ('<br><strong>' + formatExtensionKey(extraPointInfo.extension.key) + '</strong>: '
-							+ formatExtensionValue(extraPointInfo.extension.key, extraPointInfo.extension.value, this.settings.distance_unit))
+						? ('<br><strong>' + escapeHtml(formatExtensionKey(extraPointInfo.extension.key)) + '</strong>: '
+							+ escapeHtml(String(formatExtensionValue(extraPointInfo.extension.key, extraPointInfo.extension.value, this.settings.distance_unit))))
 						: '')
 					+ (persist
 						? '<br><button class="cutBefore" title="' + t('gpxpod', 'Remove all points before this one and save the result in a new file') + '">'
@@ -927,7 +927,7 @@ export default {
 						+ '<button class="cutAfter" title="' + t('gpxpod', 'Remove all points after this one and save the result in a new file') + '">'
 						+ t('gpxpod', 'Cut after') + '</button>'
 						: '')
-			const html = '<div ' + containerClass + ' style="border-color: ' + extraPointInfo.color + ';">'
+			const html = '<div ' + containerClass + ' style="border-color: ' + escapeHtml(extraPointInfo.color) + ';">'
 				+ dataHtml
 				+ '</div>'
 			const popup = new Popup({

@@ -4,6 +4,7 @@
  */
 
 import { generateUrl } from '@nextcloud/router'
+import { escapeHtml } from './utils.js'
 import OsmIcon from './components/icons/OsmIcon.vue'
 import BikeIcon from 'vue-material-design-icons/Bike.vue'
 import ImageFilterHdrOutlineIcon from 'vue-material-design-icons/ImageFilterHdrOutline.vue'
@@ -445,7 +446,8 @@ export function getExtraTileServers(tileServers, apiKey, proxy = true) {
 						tiles,
 						// TODO make tileSize configurable when adding a tile server
 						tileSize: ts.tileSize ?? 256,
-						attribution: ts.attribution,
+						// the attribution is rendered as HTML by maplibre, user input must be escaped
+						attribution: ts.attribution !== undefined && ts.attribution !== null ? escapeHtml(String(ts.attribution)) : undefined,
 					},
 				},
 				layers: [

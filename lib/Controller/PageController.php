@@ -835,6 +835,9 @@ class PageController extends Controller {
 	public function updateTrack(
 		int $id, ?bool $isEnabled = null, ?string $color = null, ?int $colorCriteria = null, ?int $directoryId = null,
 	): DataResponse {
+		if ($color !== null && preg_match('/^#[0-9a-fA-F]{3,8}$/', $color) !== 1) {
+			return new DataResponse('Invalid color', Http::STATUS_BAD_REQUEST);
+		}
 		try {
 			$track = $this->trackMapper->getTrackOfUser($id, $this->userId);
 		} catch (DoesNotExistException $e) {

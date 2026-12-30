@@ -5,7 +5,7 @@
 <script>
 import { Popup, Marker } from 'maplibre-gl'
 import { formatDateTime } from '../../dateFormat.js'
-import { metersToDistance } from '../../utils.js'
+import { metersToDistance, escapeHtml } from '../../utils.js'
 import { getTraveledDistance, measureState } from '../../mapUtils.js'
 
 const LAYER_SUFFIXES = {
@@ -284,7 +284,7 @@ export default {
 			// full track to access the geojson and compute the traveled distance
 			const fullTrack = this.tracks.find(t => t.id === track.id)
 			const traveledDistance = fullTrack ? getTraveledDistance(fullTrack) : null
-			return '<div class="with-button" style="border-color: ' + (track.color ?? 'blue') + ';">'
+			return '<div class="with-button" style="border-color: ' + escapeHtml(track.color ?? 'blue') + ';">'
 				+ '<strong>' + t('gpxpod', 'Name') + '</strong>: ' + track.name
 				+ '<br>'
 				+ '<strong>' + t('gpxpod', 'Start') + '</strong>: '

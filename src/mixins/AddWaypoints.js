@@ -5,7 +5,7 @@
 
 import { Popup } from 'maplibre-gl'
 import { formatDateTime } from '../dateFormat.js'
-import { metersToElevation } from '../utils.js'
+import { metersToElevation, escapeHtml } from '../utils.js'
 import { measureState } from '../mapUtils.js'
 
 export default {
@@ -100,7 +100,7 @@ export default {
 			if (props.elevation) {
 				dataHtml += '<strong>' + t('gpxpod', 'Altitude') + '</strong>: ' + metersToElevation(props.elevation, this.settings.distance_unit) + '<br>'
 			}
-			const html = '<div ' + containerClass + ' style="border-color: ' + this.track.color + ';">'
+			const html = '<div ' + containerClass + ' style="border-color: ' + escapeHtml(this.track.color) + ';">'
 				+ dataHtml
 				+ '</div>'
 			const popup = new Popup({
