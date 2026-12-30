@@ -8,9 +8,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../../tests/bootstrap.php';
 
-use OCA\GpxPod\AppInfo\Application;
 use OCP\App\IAppManager;
 use OCP\Server;
 
-Server::get(IAppManager::class)->loadApp(Application::APP_ID);
+// the app class is not autoloadable before the app is loaded (it may live outside
+// apps/), so the app id cannot be taken from Application::APP_ID here
+$appId = 'gpxpod';
+Server::get(IAppManager::class)->loadApp($appId);
 OC_Hook::clear();

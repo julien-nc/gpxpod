@@ -126,6 +126,11 @@ class MapService {
 	 * @throws Exception
 	 */
 	public function getRasterTile(string $service, int $x, int $y, int $z, ?string $s = null): array {
+		// $s is interpolated in the upstream URL, it must be a plain sub-domain
+		// character, otherwise the caller would control the target host
+		if ($s !== null && preg_match('/^[a-c]$/', $s) !== 1) {
+			$s = null;
+		}
 		$options = [];
 		if ($service === 'osm') {
 			// $url = 'https://' . $s . '.tile.openstreetmap.org/' . $z . '/' . $x . '/' . $y . '.png';
@@ -170,9 +175,14 @@ class MapService {
 				? null
 				: $content;
 		}
+		$contentType = $response->getHeader('content-type');
+		// only forward image content types, never arbitrary upstream content
+		if (preg_match('#^image/(png|jpe?g)$#i', $contentType) !== 1) {
+			throw new Exception('Unexpected raster tile content type');
+		}
 		return [
 			'body' => $body,
-			'content-type' => $response->getHeader('content-type'),
+			'content-type' => $contentType,
 		];
 	}
 
