@@ -13,6 +13,7 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -367,6 +368,7 @@ class MapController extends Controller {
 	 * @return DataResponse
 	 */
 	#[NoAdminRequired]
+	#[UserRateLimit(limit: 10, period: 10)]
 	public function nominatimSearch(
 		string $q, string $rformat = 'json', ?int $polygon_geojson = null, ?int $addressdetails = null,
 		?int $namedetails = null, ?int $extratags = null, int $limit = 10,
@@ -377,6 +379,8 @@ class MapController extends Controller {
 			'namedetails' => $namedetails,
 			'extratags' => $extratags,
 		];
+		// the query is proxied to the geocoder: keep the result size bounded
+		$limit = min(max(1, $limit), 50);
 		$searchResults = $this->mapService->searchLocation($q, $rformat, $extraParams, 0, $limit);
 		if (isset($searchResults['error'])) {
 			return new DataResponse('', Http::STATUS_BAD_REQUEST);

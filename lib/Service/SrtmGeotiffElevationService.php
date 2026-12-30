@@ -22,6 +22,14 @@ use ZipArchive;
 
 class SrtmGeotiffElevationService {
 
+	/**
+	 * One downloaded tile covers 5x5 degrees and is tens of MB decompressed:
+	 * bound the number of tiles downloaded per request and the total
+	 * appData storage used by the cache
+	 */
+	private const MAX_TILES_PER_REQUEST = 20;
+	private const MAX_TOTAL_SIZE_BYTES = 2 * 1024 * 1024 * 1024;
+
 	private IClient $client;
 
 	public function __construct(
@@ -131,16 +139,21 @@ class SrtmGeotiffElevationService {
 			$folder = $this->appData->newFolder('srtm');
 		}
 		$sizesByName = [];
+		$totalSize = 0;
 		foreach ($folder->getDirectoryListing() as $file) {
 			if ($file->getSize() === 0) {
 				$file->delete();
 			} else {
-				//				$file->delete();
 				$sizesByName[$file->getName()] = $file->getSize();
+				$totalSize += $file->getSize();
 			}
 		}
 
+		$downloaded = 0;
 		foreach ($coordinates as $c) {
+			if ($downloaded >= self::MAX_TILES_PER_REQUEST || $totalSize >= self::MAX_TOTAL_SIZE_BYTES) {
+				break;
+			}
 			$fileInfo = SRTMGeoTIFFReader::getTileInfo($c['lat'], $c['lng']);
 			if ($fileInfo === null) {
 				continue;
@@ -150,6 +163,7 @@ class SrtmGeotiffElevationService {
 			$fileName = 'srtm_' . $horiz . '_' . $vert . '.tif';
 			if (!isset($sizesByName[$fileName])) {
 				$this->download($horiz, $vert, $folder, $fileName);
+				$downloaded++;
 				$sizesByName[$fileName] = 'whatever';
 			}
 		}
