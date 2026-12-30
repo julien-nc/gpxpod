@@ -1042,43 +1042,46 @@ class ProcessService {
 				// if no lat/lng were found, we try with imagick if available
 				if ($lat === null && $lon === null && $imagickAvailable) {
 					$pfile = $picfile->fopen('r');
-					$img = new \Imagick();
-					$img->readImageFile($pfile);
-					$allGpsProp = $img->getImageProperties('exif:GPS*');
-					if (isset(
-						$allGpsProp['exif:GPSLatitude'],
-						$allGpsProp['exif:GPSLongitude'],
-						$allGpsProp['exif:GPSLatitudeRef'],
-						$allGpsProp['exif:GPSLongitudeRef']
-					)) {
-						// Imagick EXIF property separators changed from ', ' to ',' in 3.7.0
-						$lonParts = array_map('trim', explode(',', $allGpsProp['exif:GPSLongitude']));
-						$latParts = array_map('trim', explode(',', $allGpsProp['exif:GPSLatitude']));
-						$lon = $this->conversionService->getDecimalCoords($lonParts, $allGpsProp['exif:GPSLongitudeRef']);
-						$lat = $this->conversionService->getDecimalCoords($latParts, $allGpsProp['exif:GPSLatitudeRef']);
-						// then get date
-						$dateProp = $img->getImageProperties('exif:DateTimeOriginal');
-						if (isset($dateProp['exif:DateTimeOriginal'])) {
-							$dateTaken = strtotime($dateProp['exif:DateTimeOriginal']);
-						}
-						// then get direction
-						if (isset($allGpsProp['exif:GPSImgDirection'])) {
-							try {
-								if (str_contains($allGpsProp['exif:GPSImgDirection'], '/')) {
-									$spl = explode('/', $allGpsProp['exif:GPSImgDirection']);
-									$direction = (int)(((int)$spl[0]) / ((int)$spl[1]));
-								} else {
-									$direction = (int)$allGpsProp['exif:GPSImgDirection'];
+					try {
+						$img = new \Imagick();
+						$img->readImageFile($pfile);
+						$allGpsProp = $img->getImageProperties('exif:GPS*');
+						if (isset(
+							$allGpsProp['exif:GPSLatitude'],
+							$allGpsProp['exif:GPSLongitude'],
+							$allGpsProp['exif:GPSLatitudeRef'],
+							$allGpsProp['exif:GPSLongitudeRef']
+						)) {
+							// Imagick EXIF property separators changed from ', ' to ',' in 3.7.0
+							$lonParts = array_map('trim', explode(',', $allGpsProp['exif:GPSLongitude']));
+							$latParts = array_map('trim', explode(',', $allGpsProp['exif:GPSLatitude']));
+							$lon = $this->conversionService->getDecimalCoords($lonParts, $allGpsProp['exif:GPSLongitudeRef']);
+							$lat = $this->conversionService->getDecimalCoords($latParts, $allGpsProp['exif:GPSLatitudeRef']);
+							// then get date
+							$dateProp = $img->getImageProperties('exif:DateTimeOriginal');
+							if (isset($dateProp['exif:DateTimeOriginal'])) {
+								$dateTaken = strtotime($dateProp['exif:DateTimeOriginal']);
+							}
+							// then get direction
+							if (isset($allGpsProp['exif:GPSImgDirection'])) {
+								try {
+									if (str_contains($allGpsProp['exif:GPSImgDirection'], '/')) {
+										$spl = explode('/', $allGpsProp['exif:GPSImgDirection']);
+										$direction = (int)(((int)$spl[0]) / ((int)$spl[1]));
+									} else {
+										$direction = (int)$allGpsProp['exif:GPSImgDirection'];
+									}
+								} catch (Throwable $e) {
+									$this->logger->debug(
+										'Error when getting photo direction of ' . $picfile->getPath() . ' : ' . $e->getMessage(),
+										['app' => Application::APP_ID]
+									);
 								}
-							} catch (Throwable $e) {
-								$this->logger->debug(
-									'Error when getting photo direction of ' . $picfile->getPath() . ' : ' . $e->getMessage(),
-									['app' => Application::APP_ID]
-								);
 							}
 						}
+					} finally {
+						fclose($pfile);
 					}
-					fclose($pfile);
 				}
 
 				// insert/update the DB

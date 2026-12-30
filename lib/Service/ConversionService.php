@@ -242,8 +242,11 @@ class ConversionService {
 					if (! $gpxTargetFolder->nodeExists($gpxTargetName)) {
 						try {
 							$fdesc = $f->fopen('r');
-							$gpx_clear_content = $this->igcToGpx($fdesc, $igctrack);
-							fclose($fdesc);
+							try {
+								$gpx_clear_content = $this->igcToGpx($fdesc, $igctrack);
+							} finally {
+								fclose($fdesc);
+							}
 							$gpx_file = $gpxTargetFolder->newFile($gpxTargetName);
 							$gpx_file->putContent($gpx_clear_content);
 							$convertedFileCount['native']++;
