@@ -910,8 +910,6 @@ class PageController extends Controller {
 	}
 
 	/**
-	 * no CSRF because this can be called from the files app
-	 *
 	 * @param string $path
 	 * @param bool $displayRecursive
 	 * @return DataResponse
@@ -920,7 +918,6 @@ class PageController extends Controller {
 	 * @throws NotPermittedException
 	 */
 	#[NoAdminRequired]
-	#[NoCSRFRequired]
 	public function addDirectory(string $path, bool $displayRecursive = false): DataResponse {
 		if ($displayRecursive) {
 			return $this->addDirectoryRecursive($path);
