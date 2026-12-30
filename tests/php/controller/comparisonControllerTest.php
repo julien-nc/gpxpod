@@ -118,8 +118,8 @@ class ComparisonControllerTest extends TestCase {
 
 		// the frontend expects all these keys, even when empty,
 		// otherwise it crashes on loadState
-		$states = $this->container->get(IInitialStateService::class)->getInitialStates();
-		foreach (['gpxpod-names', 'gpxpod-geojsons', 'gpxpod-stats', 'gpxpod-process_errors'] as $key) {
+		$states = $this->getStates();
+		foreach (['names', 'geojsons', 'stats', 'process_errors'] as $key) {
 			$this->assertArrayHasKey($key, $states, $key . ' should be provided');
 		}
 	}
@@ -138,10 +138,7 @@ class ComparisonControllerTest extends TestCase {
 		$this->assertInstanceOf(TemplateResponse::class, $resp);
 		$this->assertEquals(200, $resp->getStatus());
 
-		$errors = json_decode(
-			$this->container->get(IInitialStateService::class)->getInitialStates()['gpxpod-process_errors'],
-			true
-		);
+		$errors = $this->getStates()['process_errors'] ?? null;
 		$this->assertIsArray($errors);
 		$this->assertNotEmpty($errors);
 	}
@@ -156,28 +153,23 @@ class ComparisonControllerTest extends TestCase {
 
 		$appConfig->setValueString(Application::APP_ID, 'proxy_osm', '1');
 		$this->comparisonController->comparePageGet();
-		$settings = json_decode(
-			$this->container->get(IInitialStateService::class)->getInitialStates()['gpxpod-settings'] ?? 'null',
-			true
-		);
+		$settings = $this->getStates()['settings'] ?? null;
 		$this->assertIsArray($settings);
 		$this->assertTrue($settings['proxy_osm']);
 
 		$appConfig->setValueString(Application::APP_ID, 'proxy_osm', '0');
 		$this->comparisonController->comparePageGet();
-		$settings = json_decode(
-			$this->container->get(IInitialStateService::class)->getInitialStates()['gpxpod-settings'],
-			true
-		);
+		$settings = $this->getStates()['settings'];
 		$this->assertIsArray($settings);
 		$this->assertFalse($settings['proxy_osm']);
 	}
 
+	private function getStates(): array {
+		return json_decode($this->container->get(IInitialStateService::class)->getInitialStatesJson(), true)['gpxpod'] ?? [];
+	}
+
 	private function getDecodedState(string $key): mixed {
-		return json_decode(
-			$this->container->get(IInitialStateService::class)->getInitialStates()['gpxpod-' . $key],
-			true
-		);
+		return $this->getStates()[$key] ?? null;
 	}
 
 	public function testComparePageWithTracksWithoutTime(): void {
