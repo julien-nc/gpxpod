@@ -327,7 +327,8 @@ class ProcessService {
 		try {
 			// TODO avoid producing warnings as NC level 3 log lines with:
 			// SimpleXMLElement::__construct(): namespace error : Namespace prefix XXX on XXX is not defined
-			$gpx = new SimpleXMLElement($gpxContent);
+			// LIBXML_NONET: the GPX content is user provided, no network entity loading
+			$gpx = new SimpleXMLElement($gpxContent, LIBXML_NONET);
 		} catch (Exception|Throwable $e) {
 			$this->logger->error(
 				'Exception in ' . $name . ' gpx parsing : ' . $e->getMessage(),

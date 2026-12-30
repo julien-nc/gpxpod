@@ -239,8 +239,8 @@ class ComparisonController extends Controller {
 	 * @throws \Exception
 	 */
 	private function compareTwoGpx(string $gpxContent1, string $id1, string $gpxContent2, string $id2): array {
-		$gpx1 = new \SimpleXMLElement($gpxContent1);
-		$gpx2 = new \SimpleXMLElement($gpxContent2);
+		$gpx1 = new \SimpleXMLElement($gpxContent1, LIBXML_NONET);
+		$gpx2 = new \SimpleXMLElement($gpxContent2, LIBXML_NONET);
 		if (count($gpx1->trk) === 0) {
 			throw new \Exception('[' . $id1 . '] At least one track per GPX is needed');
 		} elseif (count($gpx2->trk) === 0) {
@@ -570,7 +570,7 @@ class ComparisonController extends Controller {
 		$sections = [];
 		$properties = [];
 
-		$gpx = new \SimpleXMLElement($gpx_content);
+		$gpx = new \SimpleXMLElement($gpx_content, LIBXML_NONET);
 		foreach ($gpx->trk as $track) {
 			$featureList = [];
 			$lastPoint = null;
@@ -729,7 +729,7 @@ class ComparisonController extends Controller {
 
 		foreach ($contents as $name => $gpx_content) {
 			try {
-				$gpx = new \SimpleXMLElement($gpx_content);
+				$gpx = new \SimpleXMLElement($gpx_content, LIBXML_NONET);
 
 				$nbpoints = 0;
 				$total_distance = 0;

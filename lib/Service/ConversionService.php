@@ -79,7 +79,8 @@ class ConversionService {
 	 */
 	public function sanitizeGpxExtensions(string $gpxContent): string {
 		$dom = new DOMDocument('1.0', 'UTF-8');
-		$dom->loadXML($gpxContent, LIBXML_NOBLANKS);
+		// LIBXML_NONET: the GPX content is user provided, no network entity loading
+		$dom->loadXML($gpxContent, LIBXML_NOBLANKS | LIBXML_NONET);
 
 		$extensionsNodes = $dom->getElementsByTagName('extensions');
 		foreach ($extensionsNodes as $extensionsNode) {
@@ -515,7 +516,8 @@ class ConversionService {
 	 */
 	public function tcxToGpx(string $tcxContent): string {
 		$domTcx = new DOMDocument();
-		$domTcx->loadXML($tcxContent);
+		// LIBXML_NONET: the TCX content is user provided, no network entity loading
+		$domTcx->loadXML($tcxContent, LIBXML_NONET);
 
 		$domGpx = $this->toolsService->createDomGpxWithHeaders();
 		$gpx = $domGpx->getElementsByTagName('gpx')->item(0);

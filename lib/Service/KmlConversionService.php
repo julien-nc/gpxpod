@@ -81,7 +81,8 @@ class KmlConversionService {
 	private function extractImages(ZipArchive $zip, string $kmlContent, string $kmzFileName, Folder $kmlFolder): void {
 		// find photos and coords in kml
 		$domKml = new DOMDocument();
-		$domKml->loadXML($kmlContent, LIBXML_NOBLANKS);
+		// LIBXML_NONET: the KML content is user provided, no network entity loading
+		$domKml->loadXML($kmlContent, LIBXML_NOBLANKS | LIBXML_NONET);
 
 		$photos = [];
 		$photoOverlays = $domKml->getElementsByTagName('PhotoOverlay');
@@ -234,7 +235,8 @@ class KmlConversionService {
 	 */
 	public function kmlToGpx(string $kmlContent): string {
 		$domKml = new DOMDocument();
-		$domKml->loadXML($kmlContent, LIBXML_NOBLANKS);
+		// LIBXML_NONET: the KML content is user provided, no network entity loading
+		$domKml->loadXML($kmlContent, LIBXML_NOBLANKS | LIBXML_NONET);
 
 		$domGpx = $this->toolsService->createDomGpxWithHeaders();
 		$gpx = $domGpx->getElementsByTagName('gpx')->item(0);
