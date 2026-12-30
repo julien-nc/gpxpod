@@ -19,7 +19,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PasswordConfirmationRequired;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\Config\IUserConfig;
-use OCP\DB\Exception;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Exceptions\AppConfigTypeConflictException;
 use OCP\IAppConfig;
@@ -177,21 +176,6 @@ class UtilsController extends Controller {
 	}
 
 	/**
-	 * Delete user options
-	 */
-	#[NoAdminRequired]
-	public function deleteOptionsValues(): DataResponse {
-		$keys = $this->userConfig->getKeys($this->userId, Application::APP_ID);
-		foreach ($keys as $key) {
-			$this->userConfig->deleteUserConfig($this->userId, Application::APP_ID, $key);
-		}
-
-		return new DataResponse([
-			'done' => 1,
-		]);
-	}
-
-	/**
 	 * @param int $type
 	 * @param string $name
 	 * @param string $url
@@ -304,103 +288,6 @@ class UtilsController extends Controller {
 		} catch (\OCP\DB\Exception $e) {
 			return new DataResponse($e->getMessage(), Http::STATUS_BAD_REQUEST);
 		}
-	}
-
-	/**
-	 * Add one tile server to the DB for current user
-	 *
-	 * @param string $servername
-	 * @param string $serverurl
-	 * @param string $type
-	 * @param string|null $token
-	 * @param string|null $layers
-	 * @param string|null $version
-	 * @param string|null $tformat
-	 * @param string|null $opacity
-	 * @param bool|null $transparent
-	 * @param int|null $minzoom
-	 * @param int|null $maxzoom
-	 * @param string|null $attribution
-	 * @return DataResponse
-	 * @throws Exception
-	 */
-	#[NoAdminRequired]
-	public function oldAddTileServer(string $servername, string $serverurl, string $type, ?string $token = null,
-		?string $layers = null, ?string $version = null, ?string $tformat = null,
-		?string $opacity = null, ?bool $transparent = null,
-		?int $minzoom = null, ?int $maxzoom = null, ?string $attribution = null): DataResponse {
-		// first we check it does not already exist
-		// is the project shared with the user ?
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('servername')
-			->from('gpxpod_tile_servers')
-			->where($qb->expr()->eq('user', $qb->createNamedParameter($this->userId, IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->eq('servername', $qb->createNamedParameter($servername, IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->eq('type', $qb->createNamedParameter($type, IQueryBuilder::PARAM_STR)));
-		$req = $qb->executeQuery();
-		$ts = null;
-		while ($row = $req->fetch()) {
-			$ts = $row['servername'];
-			break;
-		}
-		$req->closeCursor();
-
-		// then if not, we insert it
-		if ($ts === null) {
-			$qb = $this->db->getQueryBuilder();
-			$values = [
-				'user' => $qb->createNamedParameter($this->userId),
-				'type' => $qb->createNamedParameter($type),
-				'servername' => $qb->createNamedParameter($servername),
-				'url' => $qb->createNamedParameter($serverurl),
-			];
-			if ($transparent !== null) {
-				$values['transparent'] = $qb->createNamedParameter($transparent ? 'true' : 'false');
-			}
-			$optionalColumns = [
-				'token' => ['value' => $token, 'type' => IQueryBuilder::PARAM_STR],
-				'layers' => ['value' => $layers, 'type' => IQueryBuilder::PARAM_STR],
-				'version' => ['value' => $version, 'type' => IQueryBuilder::PARAM_STR],
-				'format' => ['value' => $tformat, 'type' => IQueryBuilder::PARAM_STR],
-				'opacity' => ['value' => $opacity, 'type' => IQueryBuilder::PARAM_STR],
-				'minzoom' => ['value' => $minzoom, 'type' => IQueryBuilder::PARAM_INT],
-				'maxzoom' => ['value' => $maxzoom, 'type' => IQueryBuilder::PARAM_INT],
-				'attribution' => ['value' => $attribution, 'type' => IQueryBuilder::PARAM_STR],
-			];
-			foreach ($optionalColumns as $key => $column) {
-				if ($column['value'] !== null) {
-					$values[$key] = $qb->createNamedParameter($column['value'], $column['type']);
-				}
-			}
-			$qb->insert('gpxpod_tile_servers')
-				->values($values);
-			$qb->executeStatement();
-
-			$ok = 1;
-		} else {
-			$ok = 0;
-		}
-
-		return new DataResponse([
-			'done' => $ok,
-		]);
-	}
-
-	/**
-	 * Delete one tile server entry from DB for current user
-	 */
-	#[NoAdminRequired]
-	public function oldDeleteTileServer(string $servername, string $type): DataResponse {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete('gpxpod_tile_servers')
-			->where($qb->expr()->eq('user', $qb->createNamedParameter($this->userId, IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->eq('servername', $qb->createNamedParameter($servername, IQueryBuilder::PARAM_STR)))
-			->andWhere($qb->expr()->eq('type', $qb->createNamedParameter($type, IQueryBuilder::PARAM_STR)));
-		$qb->executeStatement();
-
-		return new DataResponse([
-			'done' => 1,
-		]);
 	}
 
 	/**

@@ -215,10 +215,10 @@ class PageControllerTest extends TestCase {
 
 	public function testPage() {
 		// CLEAR OPTIONS
-		$resp = $this->utilsController->deleteOptionsValues();
-		$data = $resp->getData();
-		$done = $data['done'];
-		$this->assertEquals($done, 1);
+		$userConfig = $this->container->get(IUserConfig::class);
+		foreach ($userConfig->getKeys('test', Application::APP_ID) as $key) {
+			$userConfig->deleteUserConfig('test', Application::APP_ID, $key);
+		}
 
 		// clear DB
 		$resp = $this->utilsController->cleanDB();

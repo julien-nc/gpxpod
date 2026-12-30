@@ -157,49 +157,11 @@ class ToolsService {
 		return $cleanText;
 	}
 
-	public function encodeURIComponent(string $str): string {
-		$revert = ['%21' => '!', '%2A' => '*', '%27' => "'", '%28' => '(', '%29' => ')'];
-		return strtr(rawurlencode($str), $revert);
-	}
-
 	public function formatTimeSeconds(int $time_s): string {
 		$minutes = floor($time_s / 60);
 		$hours = floor($minutes / 60);
 
 		return sprintf('%02d:%02d:%02d', $hours, $minutes % 60, $time_s % 60);
-	}
-
-	public function delTree(string $dir): bool {
-		$files = array_diff(scandir($dir), ['.','..']);
-		foreach ($files as $file) {
-			(is_dir("$dir/$file")) ? $this->delTree("$dir/$file") : unlink("$dir/$file");
-		}
-		return rmdir($dir);
-	}
-
-	/**
-	 * Recursive find files from name pattern
-	 */
-	public function globRecursive(string $path, string $find, bool $recursive = true): array {
-		$result = [];
-		$dh = opendir($path);
-		while (($file = readdir($dh)) !== false) {
-			if (substr($file, 0, 1) === '.') {
-				continue;
-			}
-			$rfile = "{$path}/{$file}";
-			if (is_dir($rfile) && $recursive) {
-				foreach ($this->globRecursive($rfile, $find) as $ret) {
-					$result[] = $ret;
-				}
-			} else {
-				if (fnmatch($find, $file)) {
-					$result[] = $rfile;
-				}
-			}
-		}
-		closedir($dh);
-		return $result;
 	}
 
 	private function isParentOf(string $parentPath, string $childPath): bool {

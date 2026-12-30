@@ -406,49 +406,6 @@ class ConversionService {
 		return floatval($parts[0]) / floatval($parts[1]);
 	}
 
-	public function jpgToGpx($jpgFilePath, $fileName) {
-		$result = '';
-		$exif = \exif_read_data($jpgFilePath, null, true);
-		if (isset($exif['GPS'])
-			and isset($exif['GPS']['GPSLongitude'])
-			and isset($exif['GPS']['GPSLatitude'])
-			and isset($exif['GPS']['GPSLatitudeRef'])
-			and isset($exif['GPS']['GPSLongitudeRef'])
-		) {
-			$lon = $this->getDecimalCoords($exif['GPS']['GPSLongitude'], $exif['GPS']['GPSLongitudeRef']);
-			$lat = $this->getDecimalCoords($exif['GPS']['GPSLatitude'], $exif['GPS']['GPSLatitudeRef']);
-
-			$domGpx = $this->toolsService->createDomGpxWithHeaders();
-			$gpx = $domGpx->getElementsByTagName('gpx')->item(0);
-
-			$gpx_wpt = $domGpx->createElement('wpt');
-			$gpx_wpt = $gpx->appendChild($gpx_wpt);
-
-			$gpx_wpt_lat = $domGpx->createAttribute('lat');
-			$gpx_wpt->appendChild($gpx_wpt_lat);
-			$gpx_wpt_lat_text = $domGpx->createTextNode($lat);
-			$gpx_wpt_lat->appendChild($gpx_wpt_lat_text);
-
-			$gpx_wpt_lon = $domGpx->createAttribute('lon');
-			$gpx_wpt->appendChild($gpx_wpt_lon);
-			$gpx_wpt_lon_text = $domGpx->createTextNode($lon);
-			$gpx_wpt_lon->appendChild($gpx_wpt_lon_text);
-
-			$gpx_name = $domGpx->createElement('name');
-			$gpx_name = $gpx_wpt->appendChild($gpx_name);
-			$gpx_name_text = $domGpx->createTextNode($fileName);
-			$gpx_name->appendChild($gpx_name_text);
-
-			$gpx_symbol = $domGpx->createElement('sym');
-			$gpx_symbol = $gpx_wpt->appendChild($gpx_symbol);
-			$gpx_symbol_text = $domGpx->createTextNode('Flag, Blue');
-			$gpx_symbol->appendChild($gpx_symbol_text);
-
-			$result = $domGpx->saveXML();
-		}
-		return $result;
-	}
-
 	public function igcToGpx($fh, $trackOptions) {
 		$domGpx = $this->toolsService->createDomGpxWithHeaders();
 		$gpx = $domGpx->getElementsByTagName('gpx')->item(0);
@@ -547,54 +504,6 @@ class ConversionService {
 					$gpx_trkseg_baro->appendChild($gpx_trkpt_baro);
 				}
 			}
-		}
-		return $domGpx->saveXML();
-	}
-
-	public function unicsvToGpx($csvFilePath) {
-		$domGpx = $this->toolsService->createDomGpxWithHeaders();
-		$gpx = $domGpx->getElementsByTagName('gpx')->item(0);
-
-		$csv = array_map('str_getcsv', file($csvFilePath, FILE_SKIP_EMPTY_LINES));
-		$keys = array_shift($csv);
-
-		if (is_array($keys)) {
-			foreach ($csv as $i => $row) {
-				/** @var array $keys */
-				$csv[$i] = array_combine($keys, $row);
-			}
-		}
-
-		foreach ($csv as $line) {
-			$lat = $line['Latitude'];
-			$lon = $line['Longitude'];
-
-			$gpx_wpt = $domGpx->createElement('wpt');
-			$gpx_wpt = $gpx->appendChild($gpx_wpt);
-
-			$gpx_wpt_lat = $domGpx->createAttribute('lat');
-			$gpx_wpt->appendChild($gpx_wpt_lat);
-			$gpx_wpt_lat_text = $domGpx->createTextNode($lat);
-			$gpx_wpt_lat->appendChild($gpx_wpt_lat_text);
-
-			$gpx_wpt_lon = $domGpx->createAttribute('lon');
-			$gpx_wpt->appendChild($gpx_wpt_lon);
-			$gpx_wpt_lon_text = $domGpx->createTextNode($lon);
-			$gpx_wpt_lon->appendChild($gpx_wpt_lon_text);
-
-			if (array_key_exists('Symbol', $line)) {
-				$gpx_symbol = $domGpx->createElement('sym');
-				$gpx_symbol = $gpx_wpt->appendChild($gpx_symbol);
-				$gpx_symbol_text = $domGpx->createTextNode($line['Symbol']);
-				$gpx_symbol->appendChild($gpx_symbol_text);
-			}
-			if (array_key_exists('Name', $line)) {
-				$gpx_name = $domGpx->createElement('name');
-				$gpx_name = $gpx_wpt->appendChild($gpx_name);
-				$gpx_name_text = $domGpx->createTextNode($line['Name']);
-				$gpx_name->appendChild($gpx_name_text);
-			}
-
 		}
 		return $domGpx->saveXML();
 	}
