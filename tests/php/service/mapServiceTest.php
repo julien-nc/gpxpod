@@ -143,6 +143,40 @@ class MapServiceTest extends TestCase {
 		self::assertSame(['https://api.maptiler.com/maps/streets-v2/style.json'], $urls);
 	}
 
+	public function testMapTilerMissingKeyFallsBackToTheAdminKey(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('admin-key');
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
+		$this->mapService = new MapService(
+			$this->createMock(IClientService::class),
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(IURLGenerator::class),
+			$this->createMock(IL10N::class),
+			$appConfig,
+			$cacheFactory,
+		);
+		$this->client = $this->createMock(IClient::class);
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($this->client);
+		$property = new \ReflectionProperty(MapService::class, 'client');
+		$property->setAccessible(true);
+		$property->setValue($this->mapService, $this->client);
+		$urls = [];
+		$this->client->expects(self::once())
+			->method('get')
+			->willReturnCallback(function (string $url) use (&$urls) {
+				$urls[] = $url;
+				$response = $this->createMock(IResponse::class);
+				$response->method('getBody')->willReturn('{"layers":[]}');
+				$response->method('getHeader')->with('content-type')->willReturn('application/json');
+				return $response;
+			});
+		// no key at all: the admin key is applied server-side, it must not leak
+		$this->mapService->getMapTilerStyle('streets-v2', null);
+		self::assertSame(['https://api.maptiler.com/maps/streets-v2/style.json?key=admin-key'], $urls);
+	}
+
 	public function testOpenFreeMapResourceBuildsTheExpectedUrl(): void {
 		$this->mockResponse('binary-data', 'application/octet-stream');
 		$result = $this->mapService->getOpenFreeMapResource('fonts/Noto Sans Regular/0-255.pbf');

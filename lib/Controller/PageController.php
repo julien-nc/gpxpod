@@ -312,14 +312,17 @@ class PageController extends Controller {
 			'show_mouse_position_control' => '1',
 			'global_track_colorization' => '0',
 			'show_marker_cluster' => '0',
-			'maptiler_api_key' => $maptilerApiKey,
 		];
 		// the terrain tile server URL may contain credentials:
 		// only expose it to the client when it is not proxied through Nextcloud
 		$terrainTileServer = $this->appConfig->getValueString(Application::APP_ID, 'terrain_tile_server', lazy: true);
 		if ($this->mapService->isProxyEnabled()) {
+			// tile requests go through the server: the MapTiler key must not
+			// reach anonymous visitors of public pages, the proxy applies it server-side
 			$settings['terrain_tile_server_proxied'] = $terrainTileServer !== '';
 		} else {
+			// the browser talks to MapTiler directly: the key is required
+			$settings['maptiler_api_key'] = $maptilerApiKey;
 			$settings['terrain_tile_server'] = $terrainTileServer;
 		}
 		$settings = $this->getDefaultSettings($settings);

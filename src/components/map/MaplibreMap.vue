@@ -379,7 +379,7 @@ export default {
 
 	methods: {
 		initMap() {
-			const apiKey = this.settings.maptiler_api_key
+			const apiKey = this.settings.maptiler_api_key ?? ''
 			const isApiKeySet = apiKey && !apiKey.startsWith('get_your_own')
 			// default vector style, available without any API key
 			this.defaultStyleKey = isApiKeySet ? 'streets' : 'openfreemapLiberty'

@@ -344,16 +344,26 @@ class MapService {
 
 	/**
 	 * The caller-provided MapTiler key is appended to the upstream URL:
-	 * only accept plain key values.
+	 * only accept plain key values. When no key is provided, fall back to
+	 * the admin key server-side, so public pages and keyless users keep
+	 * working without the key being sent to the browser.
 	 *
 	 * @param string|null $key
 	 * @return string|null
 	 */
 	private function validateMapTilerKey(?string $key): ?string {
-		if ($key !== null && preg_match('/^[A-Za-z0-9_-]{1,100}$/', $key) !== 1) {
-			return null;
+		if ($key === null || $key === '') {
+			return $this->getAdminMapTilerKey();
+		}
+		if (preg_match('/^[A-Za-z0-9_-]{1,100}$/', $key) !== 1) {
+			return $this->getAdminMapTilerKey();
 		}
 		return $key;
+	}
+
+	private function getAdminMapTilerKey(): ?string {
+		$adminKey = $this->appConfig->getValueString(Application::APP_ID, 'maptiler_api_key', lazy: true);
+		return $adminKey !== '' ? $adminKey : null;
 	}
 
 	private const MAPTILER_TILE_EXTENSIONS = ['json', 'png', 'webp', 'jpg', 'pbf'];
