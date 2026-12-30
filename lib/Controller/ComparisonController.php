@@ -60,22 +60,21 @@ class ComparisonController extends Controller {
 		$errors = [];
 
 		// gpx in GET parameters
-		if (!empty($_GET)) {
-			for ($i = 1; $i <= 10; $i++) {
-				if (isset($_GET['path' . $i]) && $_GET['path' . $i] !== '') {
-					$cleanPath = str_replace(['../', '..\\'], '', $_GET['path' . $i]);
-					try {
-						$file = $userFolder->get($cleanPath);
-					} catch (NotFoundException $e) {
-						// the file was moved, renamed or deleted since the
-						// comparison link was created, skip it
-						$errors[] = '[' . $cleanPath . '] file not found, it may have been moved, renamed or deleted';
-						continue;
-					}
-					if ($file instanceof File) {
-						$content = $file->getContent();
-						$gpxs[$cleanPath] = $content;
-					}
+		for ($i = 1; $i <= 10; $i++) {
+			$pathParam = $this->request->getParam('path' . $i);
+			if (is_string($pathParam) && $pathParam !== '') {
+				$cleanPath = str_replace(['../', '..\\'], '', $pathParam);
+				try {
+					$file = $userFolder->get($cleanPath);
+				} catch (NotFoundException $e) {
+					// the file was moved, renamed or deleted since the
+					// comparison link was created, skip it
+					$errors[] = '[' . $cleanPath . '] file not found, it may have been moved, renamed or deleted';
+					continue;
+				}
+				if ($file instanceof File) {
+					$content = $file->getContent();
+					$gpxs[$cleanPath] = $content;
 				}
 			}
 		}

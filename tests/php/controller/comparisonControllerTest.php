@@ -19,8 +19,10 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\Config\IUserConfig;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
+use OCP\IConfig;
 use OCP\IInitialStateService;
 use OCP\IRequest;
+use OCP\IRequestId;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\Group;
 use Test\TestCase;
@@ -89,6 +91,34 @@ class ComparisonControllerTest extends TestCase {
 		}
 	}
 
+	/**
+	 * The controller reads the request parameters from the request object,
+	 * which snapshots $_GET at construct time, so build a request with the
+	 * current superglobal before comparing.
+	 */
+	private function comparePageGetWithCurrentRequest(): TemplateResponse {
+		$c = $this->container;
+		$request = new \OC\AppFramework\Http\Request(
+			['get' => $_GET, 'method' => 'GET'],
+			$this->createMock(IRequestId::class),
+			$this->createMock(IConfig::class),
+		);
+		$this->comparisonController = new ComparisonController(
+			Application::APP_ID,
+			$request,
+			$c->get(IInitialState::class),
+			$c->get(IRootFolder::class),
+			$c->get(MapService::class),
+			$c->get(IUserConfig::class),
+			$c->get(IAppConfig::class),
+			$c->get(TileServerMapper::class),
+			$c->get(ProcessService::class),
+			$c->get(ToolsService::class),
+			'test'
+		);
+		return $this->comparisonController->comparePageGet();
+	}
+
 	public function testComparePageGetWithMissingFile(): void {
 		$this->createTestFiles(['testFile1.gpx']);
 
@@ -98,7 +128,7 @@ class ComparisonControllerTest extends TestCase {
 			'path2' => 'missing.gpx',
 		];
 
-		$resp = $this->comparisonController->comparePageGet();
+		$resp = $this->comparePageGetWithCurrentRequest();
 
 		$this->assertInstanceOf(TemplateResponse::class, $resp);
 		$this->assertEquals(200, $resp->getStatus());
@@ -111,7 +141,7 @@ class ComparisonControllerTest extends TestCase {
 			'path1' => 'missing.gpx',
 		];
 
-		$resp = $this->comparisonController->comparePageGet();
+		$resp = $this->comparePageGetWithCurrentRequest();
 
 		$this->assertInstanceOf(TemplateResponse::class, $resp);
 		$this->assertEquals(200, $resp->getStatus());
@@ -133,7 +163,7 @@ class ComparisonControllerTest extends TestCase {
 			'path2' => 'testFile7Empty.gpx',
 		];
 
-		$resp = $this->comparisonController->comparePageGet();
+		$resp = $this->comparePageGetWithCurrentRequest();
 
 		$this->assertInstanceOf(TemplateResponse::class, $resp);
 		$this->assertEquals(200, $resp->getStatus());
@@ -152,13 +182,13 @@ class ComparisonControllerTest extends TestCase {
 		];
 
 		$appConfig->setValueString(Application::APP_ID, 'proxy_osm', '1');
-		$this->comparisonController->comparePageGet();
+		$this->comparePageGetWithCurrentRequest();
 		$settings = $this->getStates()['settings'] ?? null;
 		$this->assertIsArray($settings);
 		$this->assertTrue($settings['proxy_osm']);
 
 		$appConfig->setValueString(Application::APP_ID, 'proxy_osm', '0');
-		$this->comparisonController->comparePageGet();
+		$this->comparePageGetWithCurrentRequest();
 		$settings = $this->getStates()['settings'];
 		$this->assertIsArray($settings);
 		$this->assertFalse($settings['proxy_osm']);
@@ -182,7 +212,7 @@ class ComparisonControllerTest extends TestCase {
 			'path2' => 'testFile9SinglePoint.gpx',
 		];
 
-		$resp = $this->comparisonController->comparePageGet();
+		$resp = $this->comparePageGetWithCurrentRequest();
 
 		$this->assertInstanceOf(TemplateResponse::class, $resp);
 		$this->assertEquals(200, $resp->getStatus());
@@ -209,7 +239,7 @@ class ComparisonControllerTest extends TestCase {
 			'path2' => 'testFile9SinglePoint.gpx',
 		];
 
-		$resp = $this->comparisonController->comparePageGet();
+		$resp = $this->comparePageGetWithCurrentRequest();
 
 		$this->assertInstanceOf(TemplateResponse::class, $resp);
 		$this->assertEquals(200, $resp->getStatus());
@@ -232,7 +262,7 @@ class ComparisonControllerTest extends TestCase {
 			'path3' => 'testFile4MissingData.gpx',
 		];
 
-		$resp = $this->comparisonController->comparePageGet();
+		$resp = $this->comparePageGetWithCurrentRequest();
 
 		$this->assertInstanceOf(TemplateResponse::class, $resp);
 		$this->assertEquals(200, $resp->getStatus());
