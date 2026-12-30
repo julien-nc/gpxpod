@@ -29,6 +29,34 @@ use OCP\Security\ICrypto;
 
 class UtilsController extends Controller {
 
+	/**
+	 * User settings that may be written by saveOptionValue(s): the keys and
+	 * values are loaded back on every page load, so they must be bounded
+	 * and from the known set.
+	 */
+	private const ALLOWED_USER_SETTINGS = [
+		'maptiler_api_key',
+		// map and app state
+		'mapStyle', 'fontScale', 'terrainExaggeration',
+		'centerLng', 'centerLat', 'zoom', 'pitch', 'bearing',
+		'selected_directory_id', 'compact_mode',
+		// map controls and appearance
+		'arrows_scale_factor', 'arrows_spacing',
+		'direction_arrows', 'line_border', 'line_opacity', 'line_width',
+		'tooltip_opacity', 'global_track_colorization',
+		'show_marker_cluster', 'show_mouse_position_control', 'show_picture_cluster',
+		'distance_unit',
+		'use_globe', 'use_sky', 'use_terrain',
+		// charts and navigation
+		'chart_hover_show_detailed_popup', 'chart_zoom_shift_required',
+		'chart_x_axis', 'chart_datasets', 'chart_y_scale', 'follow_chart_hover',
+		'nav_show_hovered_dir_bounds', 'nav_tracks_filter_map_bounds',
+		// legacy keys read server-side
+		'igctrack', 'showpicsonlyfold', 'showshared', 'showmounted',
+	];
+
+	private const MAX_SETTING_LENGTH = 4096;
+
 	public function __construct(
 		$appName,
 		IRequest $request,
@@ -84,18 +112,9 @@ class UtilsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function saveOptionValue($key, $value): DataResponse {
-		if (is_bool($value)) {
-			$value = $value ? 'true' : 'false';
-		}
-		if ($key === 'maptiler_api_key' && $value !== '') {
-			$encryptedValue = $this->crypto->encrypt($value);
-			$this->userConfig->setValueString($this->userId, Application::APP_ID, $key, $encryptedValue, lazy: true);
-		} else {
-			$this->userConfig->setValueString($this->userId, Application::APP_ID, $key, strval($value), lazy: true);
-		}
-
+		$saved = $this->saveUserSetting((string)$key, $value);
 		return new DataResponse([
-			'done' => true,
+			'done' => $saved,
 		]);
 	}
 
@@ -104,19 +123,36 @@ class UtilsController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function saveOptionValues(array $values): DataResponse {
+		$saved = 0;
 		foreach ($values as $key => $value) {
-			if (is_bool($value)) {
-				$value = $value ? '1' : '0';
-			}
-			if ($key === 'maptiler_api_key' && $value !== '') {
-				$encryptedValue = $this->crypto->encrypt($value);
-				$this->userConfig->setValueString($this->userId, Application::APP_ID, $key, $encryptedValue, lazy: true);
-			} else {
-				$this->userConfig->setValueString($this->userId, Application::APP_ID, $key, strval($value), lazy: true);
+			if ($this->saveUserSetting((string)$key, $value)) {
+				$saved++;
 			}
 		}
 
-		return new DataResponse('');
+		return new DataResponse([
+			'done' => $saved,
+		]);
+	}
+
+	/**
+	 * Store one user setting after validating its key and value.
+	 * The MapTiler API key is stored encrypted.
+	 */
+	private function saveUserSetting(string $key, $value): bool {
+		if (!in_array($key, self::ALLOWED_USER_SETTINGS, true)
+			|| !is_scalar($value)
+			|| mb_strlen(strval($value)) > self::MAX_SETTING_LENGTH) {
+			return false;
+		}
+		$value = strval($value);
+		if ($key === 'maptiler_api_key' && $value !== '') {
+			$encryptedValue = $this->crypto->encrypt($value);
+			$this->userConfig->setValueString($this->userId, Application::APP_ID, $key, $encryptedValue, lazy: true);
+		} else {
+			$this->userConfig->setValueString($this->userId, Application::APP_ID, $key, $value, lazy: true);
+		}
+		return true;
 	}
 
 	/**

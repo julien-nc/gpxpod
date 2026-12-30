@@ -193,23 +193,24 @@ class PageControllerTest extends TestCase {
 	}
 
 	public function testUtils() {
-		// DELETE OPTIONS VALUES
-		$resp = $this->utilsController->deleteOptionsValues();
-		$data = $resp->getData();
-		$done = $data['done'];
-		$this->assertEquals($done, 1);
-
 		// SET OPTIONS
-		$resp = $this->utilsController->saveOptionValue('lala', 'lolo');
+		$resp = $this->utilsController->saveOptionValue('mapStyle', 'streets');
 		$data = $resp->getData();
-		$done = $data['done'];
-		$this->assertEquals($done, 1);
+		$this->assertEquals(1, $data['done']);
 
 		// GET OPTIONS
 		$resp = $this->utilsController->getOptionsValues();
 		$data = $resp->getData();
 		$values = $data['values'];
-		$this->assertEquals($values['lala'], 'lolo');
+		$this->assertEquals($values['mapStyle'], 'streets');
+
+		// unknown keys are rejected
+		$resp = $this->utilsController->saveOptionValue('lala', 'lolo');
+		$data = $resp->getData();
+		$this->assertEquals(0, $data['done']);
+		$resp = $this->utilsController->getOptionsValues();
+		$values = $resp->getData()['values'];
+		$this->assertArrayNotHasKey('lala', $values);
 	}
 
 	public function testPage() {
