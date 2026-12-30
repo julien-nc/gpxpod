@@ -195,7 +195,18 @@ class ComparisonControllerTest extends TestCase {
 	}
 
 	private function getStates(): array {
-		return json_decode($this->container->get(IInitialStateService::class)->getInitialStatesJson(), true)['gpxpod'] ?? [];
+		$service = $this->container->get(IInitialStateService::class);
+		if (method_exists($service, 'getInitialStatesJson')) {
+			return json_decode($service->getInitialStatesJson(), true)['gpxpod'] ?? [];
+		}
+		// stable34 and stable35 only expose the old per-key API of raw JSON strings
+		$states = [];
+		foreach ($service->getInitialStates() as $key => $value) {
+			if (str_starts_with($key, 'gpxpod-')) {
+				$states[substr($key, strlen('gpxpod-'))] = json_decode($value, true);
+			}
+		}
+		return $states;
 	}
 
 	private function getDecodedState(string $key): mixed {

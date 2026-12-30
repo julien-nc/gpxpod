@@ -712,8 +712,13 @@ class PageControllerTest extends TestCase {
 	}
 
 	private function getProvidedGpxpodState(): ?array {
-		$states = json_decode($this->container->get(IInitialStateService::class)->getInitialStatesJson(), true);
-		return $states['gpxpod']['gpxpod-state'] ?? null;
+		$service = $this->container->get(IInitialStateService::class);
+		if (method_exists($service, 'getInitialStatesJson')) {
+			$states = json_decode($service->getInitialStatesJson(), true);
+			return $states['gpxpod']['gpxpod-state'] ?? null;
+		}
+		// stable34 and stable35 only expose the old per-key API of raw JSON strings
+		return json_decode($service->getInitialStates()['gpxpod-gpxpod-state'] ?? 'null', true);
 	}
 
 	public function testPublicPageInitialState(): void {
