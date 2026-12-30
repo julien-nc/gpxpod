@@ -217,4 +217,21 @@ class DirectoryMapper extends QBMapper {
 		}
 		return $this->update($dir);
 	}
+
+	/**
+	 * Delete all entries of a user, used on user deletion
+	 *
+	 * @param string $userId
+	 * @return int
+	 * @throws Exception
+	 */
+	public function deleteAllOfUser(string $userId): int {
+		$qb = $this->db->getQueryBuilder();
+
+		$qb->delete($this->getTableName())
+			->where(
+				$qb->expr()->eq('user', $qb->createNamedParameter($userId, IQueryBuilder::PARAM_STR))
+			);
+		return $qb->executeStatement();
+	}
 }
