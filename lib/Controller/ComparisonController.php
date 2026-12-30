@@ -84,31 +84,6 @@ class ComparisonController extends Controller {
 	}
 
 	/**
-	 * Compare tracks uploaded in POST data.
-	 * This method is called when user provided external files
-	 * in the comparison page form.
-	 */
-	#[NoAdminRequired]
-	#[NoCSRFRequired]
-	public function comparePagePost(): TemplateResponse {
-		$gpxs = [];
-
-		// Get uploaded files
-		// we uploaded a gpx by the POST form
-		if (!empty($_POST)) {
-			for ($i = 1; $i <= 10; $i++) {
-				if (isset($_FILES["gpx$i"]) && $_FILES["gpx$i"]['name'] !== '') {
-					$name = str_replace(' ', '_', $_FILES["gpx$i"]['name']);
-					$content = file_get_contents($_FILES["gpx$i"]['tmp_name']);
-					$gpxs[$name] = $content;
-				}
-			}
-		}
-
-		return $this->comparePage($gpxs);
-	}
-
-	/**
 	 * @param array $gpxFiles
 	 * @param array $process_errors
 	 * @return TemplateResponse

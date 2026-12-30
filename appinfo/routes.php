@@ -54,7 +54,6 @@ return [
 		['name' => 'page#processTrackElevations', 'url' => '/tracks/{id}/elevations', 'verb' => 'GET'],
 
 		['name' => 'comparison#comparePageGet', 'url' => '/compare', 'verb' => 'GET'],
-		['name' => 'comparison#comparePagePost', 'url' => '/compare', 'verb' => 'POST'],
 
 		['name' => 'utils#setAdminConfig', 'url' => '/admin-config', 'verb' => 'PUT'],
 		['name' => 'utils#setSensitiveAdminConfig', 'url' => '/admin-config/sensitive', 'verb' => 'PUT'],
