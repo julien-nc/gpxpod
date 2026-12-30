@@ -51,6 +51,7 @@ use OCP\IAppConfig;
 use OCP\ICacheFactory;
 use OCP\IL10N;
 use OCP\IRequest;
+use OCP\ISession;
 use OCP\IURLGenerator;
 use OCP\Lock\LockedException;
 use OCP\Share\Exceptions\ShareNotFound;
@@ -65,6 +66,12 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 class PageController extends Controller {
 
 	private array $upperExtensions;
+
+	/**
+	 * Session key prefix marking a visitor as authenticated for a
+	 * password-protected share, the value is the share id.
+	 */
+	private const SHARE_PASSWORD_SESSION_KEY = 'gpxpod_public_share_auth_';
 
 	public function __construct(
 		$appName,
@@ -87,6 +94,7 @@ class PageController extends Controller {
 		private IURLGenerator $urlGenerator,
 		private KmlConversionService $kmlConversionService,
 		private ICacheFactory $cacheFactory,
+		private ISession $session,
 		private ?string $userId,
 	) {
 		parent::__construct($appName, $request);
@@ -219,37 +227,39 @@ class PageController extends Controller {
 		}
 		// check if share is password protected
 		$sharePassword = $share->getPassword();
-		if ($sharePassword
-			&& (
-				$password === null
-				|| !$this->shareManager->checkPassword($share, $password)
-			)
-		) {
-			// if so: return password form template response
-			$embedSuffix = $embedded === '1' ? '?embedded=1' : '';
-			$params = [
-				'action' => $this->urlGenerator->linkToRouteAbsolute('gpxpod.page.publicIndex', ['shareToken' => $shareToken]) . $embedSuffix,
-			];
-			// if a password was given, it is incorrect
-			if ($password !== null) {
-				$params['wrong'] = true;
+		$sessionAuthenticated = $this->session->get(self::SHARE_PASSWORD_SESSION_KEY . $shareToken) === $share->getId();
+		if ($sharePassword && !$sessionAuthenticated) {
+			$correctPassword = $password !== null && $this->shareManager->checkPassword($share, $password);
+			if (!$correctPassword) {
+				// wrong or missing password: return password form template response
+				$embedSuffix = $embedded === '1' ? '?embedded=1' : '';
+				$params = [
+					'action' => $this->urlGenerator->linkToRouteAbsolute('gpxpod.page.publicIndex', ['shareToken' => $shareToken]) . $embedSuffix,
+				];
+				// if a password was given, it is incorrect
+				$wrongPassword = $password !== null;
+				if ($wrongPassword) {
+					$params['wrong'] = true;
+				}
+				$response = new PublicTemplateResponse(Application::APP_ID, 'sharePassword', $params);
+				$response->setHeaderTitle($this->l10n->t('GpxPod public access'));
+				$response->setFooterVisible(false);
+				$csp = new ContentSecurityPolicy();
+				$csp->addAllowedFrameAncestorDomain('*');
+				$response->setContentSecurityPolicy($csp);
+				if ($wrongPassword) {
+					$response->throttle(['invalid_share_password' => $shareToken]);
+				}
+				return $response;
 			}
-			// PARAMS to view
-			$response = new PublicTemplateResponse(Application::APP_ID, 'sharePassword', $params);
-			$response->setHeaderTitle($this->l10n->t('GpxPod public access'));
-			//			$response->setHeaderDetails($this->l10n->t('Enter shared access password'));
-			$response->setFooterVisible(false);
-			$csp = new ContentSecurityPolicy();
-			$csp->addAllowedFrameAncestorDomain('*');
-			$response->setContentSecurityPolicy($csp);
-			if (!$this->shareManager->checkPassword($share, $password)) {
-				$response->throttle(['invalid_share_password' => $shareToken]);
-			}
-			return $response;
+			// the password is correct: remember it in the session so the
+			// following data requests are authenticated without carrying
+			// the password in URLs
+			$this->session->set(self::SHARE_PASSWORD_SESSION_KEY . $shareToken, $share->getId());
 		}
 
 		// if not: return real public index with initial state
-		return $this->getPublicTemplate($share, $password, $path, $embedded === '1');
+		return $this->getPublicTemplate($share, $path, $embedded === '1');
 	}
 
 	/**
@@ -302,7 +312,7 @@ class PageController extends Controller {
 	 * @throws \OCP\DB\Exception
 	 * @throws AppConfigTypeConflictException
 	 */
-	private function getPublicTemplate(IShare $share, ?string $password, ?string $path, bool $embeded = false): TemplateResponse {
+	private function getPublicTemplate(IShare $share, ?string $path, bool $embeded = false): TemplateResponse {
 		// the public page presents the data of the user who created the link,
 		// so their settings and tile servers apply
 		$sharedBy = $share->getSharedBy();
@@ -337,9 +347,6 @@ class PageController extends Controller {
 			'directories' => [],
 			'settings' => $settings,
 		];
-		if ($password !== null) {
-			$state['sharePassword'] = $password;
-		}
 
 		$attributes = $share->getAttributes();
 		$state['shareDownloadAllowed'] = ($attributes?->getAttribute('permissions', 'download') !== false)
@@ -594,7 +601,7 @@ class PageController extends Controller {
 	#[NoCSRFRequired]
 	#[PublicPage]
 	#[BruteForceProtection(action: 'gpxpodPublicIndex')]
-	public function getPublicDirectoryTrackGeojson(string $shareToken, int $trackId, ?string $password = null): DataResponse {
+	public function getPublicDirectoryTrackGeojson(string $shareToken, int $trackId): DataResponse {
 		// check if share exists
 		try {
 			$share = $this->shareManager->getShareByToken($shareToken);
@@ -603,12 +610,12 @@ class PageController extends Controller {
 			$response->throttle(['share_not_found' => $shareToken]);
 			return $response;
 		}
-		// check share password
+		// the password was validated when the share page was opened and is
+		// remembered in the session: no password must travel in URLs
 		$sharePassword = $share->getPassword();
-		if ($sharePassword && !$this->shareManager->checkPassword($share, $password)) {
-			$response = new DataResponse('p', Http::STATUS_NOT_FOUND);
-			$response->throttle(['invalid_share_password' => $shareToken]);
-			return $response;
+		if ($sharePassword
+			&& $this->session->get(self::SHARE_PASSWORD_SESSION_KEY . $shareToken) !== $share->getId()) {
+			return new DataResponse('p', Http::STATUS_NOT_FOUND);
 		}
 
 		$sharedBy = $share->getSharedBy();

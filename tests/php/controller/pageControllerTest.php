@@ -35,6 +35,7 @@ use OCP\IGroupManager;
 use OCP\IInitialStateService;
 use OCP\IL10N;
 use OCP\IRequest;
+use OCP\ISession;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 use OCP\Security\ICrypto;
@@ -114,6 +115,7 @@ class PageControllerTest extends TestCase {
 			$c->get(IURLGenerator::class),
 			$c->get(KmlConversionService::class),
 			$c->get(ICacheFactory::class),
+			$c->get(ISession::class),
 			'test'
 		);
 
@@ -833,5 +835,75 @@ class PageControllerTest extends TestCase {
 		$this->pageController->deleteDirectory($dirsByPath['/sharedir_secret']['id']);
 		$userFolder->get('sharedir')->delete();
 		$userFolder->get('sharedir_secret')->delete();
+	}
+
+	public function testPublicPasswordProtectedShare(): void {
+		$resp = $this->utilsController->cleanDB();
+		$this->assertEquals(1, $resp->getData()['done']);
+
+		$userFolder = $this->container->get(IRootFolder::class)->getUserFolder('test');
+		$children = $userFolder->getDirectoryListing();
+		foreach ($children as $child) {
+			$child->delete();
+		}
+		$content = file_get_contents('tests/tracks/testFile1.gpx');
+		$userFolder->newFolder('pwsharedir');
+		$userFolder->newFile('pwsharedir/testFile1.gpx')->putContent($content);
+
+		$this->assertEquals(200, $this->pageController->addDirectory('/pwsharedir')->getStatus());
+		$dirsByPath = [];
+		foreach ($this->pageController->getDirectories('test') as $dir) {
+			$dirsByPath[$dir['path']] = $dir;
+		}
+		$resp = $this->pageController->getTrackMarkersJson($dirsByPath['/pwsharedir']['id'], '/pwsharedir', false);
+		$trackId = array_keys($resp->getData()['tracks'])[0];
+
+		$shareManager = $this->container->get(IManager::class);
+		$node = $userFolder->get('pwsharedir');
+		$share = $shareManager->newShare();
+		$share->setShareType(IShare::TYPE_LINK);
+		$share->setSharedBy('test');
+		$share->setNode($node);
+		$share->setPermissions(Constants::PERMISSION_READ);
+		$share->setPassword('topsecret');
+		$share = $shareManager->createShare($share);
+		$token = $share->getToken();
+
+		// without password: the password form is shown, the share content is not
+		$resp = $this->pageController->publicIndex($token);
+		$this->assertEquals(200, $resp->getStatus());
+		$this->assertEquals('sharePassword', $resp->getTemplateName());
+
+		// without the session flag, the geojson is not served
+		$resp = $this->pageController->getPublicDirectoryTrackGeojson($token, $trackId);
+		$this->assertEquals(Http::STATUS_NOT_FOUND, $resp->getStatus());
+
+		// wrong password: form again, with throttling
+		$resp = $this->pageController->publicIndex($token, 'wrong');
+		$this->assertEquals(200, $resp->getStatus());
+		$this->assertEquals('sharePassword', $resp->getTemplateName());
+
+		// correct password: the page is served and the session remembers it
+		$resp = $this->pageController->publicIndex($token, 'topsecret');
+		$this->assertEquals(200, $resp->getStatus());
+		$this->assertEquals('newMain', $resp->getTemplateName());
+		$state = $this->getProvidedGpxpodState();
+		$this->assertIsArray($state);
+		$this->assertEquals($token, $state['shareToken']);
+		// the password must not be embedded in the page
+		$this->assertArrayNotHasKey('sharePassword', $state);
+
+		// the geojson is now served through the session, no password parameter
+		$resp = $this->pageController->getPublicDirectoryTrackGeojson($token, $trackId);
+		$this->assertEquals(200, $resp->getStatus(), json_encode($resp->getData()));
+		$this->assertArrayHasKey('geojson', $resp->getData());
+
+		// reloading the page without password still works thanks to the session
+		$resp = $this->pageController->publicIndex($token);
+		$this->assertEquals('newMain', $resp->getTemplateName());
+
+		$shareManager->deleteShare($share);
+		$this->pageController->deleteDirectory($dirsByPath['/pwsharedir']['id']);
+		$userFolder->get('pwsharedir')->delete();
 	}
 }

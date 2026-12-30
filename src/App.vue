@@ -908,12 +908,7 @@ export default {
 			const dirId = this.state.shareToken
 			this.state.directories[dirId].tracks[trackId].loading = true
 			const url = generateUrl('/apps/gpxpod/s/{shareToken}/tracks/{trackId}/geojson', { trackId, shareToken: this.state.shareToken })
-			const params = {
-				params: {
-					password: this.state.sharePassword,
-				},
-			}
-			axios.get(url, params).then((response) => {
+			axios.get(url).then((response) => {
 				this.state.directories[dirId].tracks[trackId].geojson = response.data.geojson
 				this.state.directories[dirId].tracks[trackId].extensions = response.data.extensions
 				if (enable) {
