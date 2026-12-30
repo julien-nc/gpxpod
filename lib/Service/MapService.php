@@ -325,7 +325,42 @@ class MapService {
 	 * @return array
 	 * @throws Exception
 	 */
+	/**
+	 * Route parameters are interpolated in upstream URLs: only accept
+	 * conservative values so the caller cannot reach arbitrary upstream
+	 * hosts or paths.
+	 *
+	 * @param string $value
+	 * @param string $what Parameter name, for the error message
+	 * @return string
+	 * @throws Exception
+	 */
+	private function validateUrlSegment(string $value, string $what): string {
+		if (preg_match('/^[a-zA-Z0-9_ .,-]{1,200}$/', $value) !== 1 || str_contains($value, '..')) {
+			throw new Exception('Invalid ' . $what);
+		}
+		return $value;
+	}
+
+	/**
+	 * The caller-provided MapTiler key is appended to the upstream URL:
+	 * only accept plain key values.
+	 *
+	 * @param string|null $key
+	 * @return string|null
+	 */
+	private function validateMapTilerKey(?string $key): ?string {
+		if ($key !== null && preg_match('/^[A-Za-z0-9_-]{1,100}$/', $key) !== 1) {
+			return null;
+		}
+		return $key;
+	}
+
+	private const MAPTILER_TILE_EXTENSIONS = ['json', 'png', 'webp', 'jpg', 'pbf'];
+
 	public function getMapTilerStyle(string $version, ?string $key = null): array {
+		$version = $this->validateUrlSegment($version, 'map version');
+		$key = $this->validateMapTilerKey($key);
 		$url = 'https://api.maptiler.com/maps/' . $version . '/style.json';
 		if ($key !== null) {
 			$url .= '?key=' . $key;
@@ -354,6 +389,9 @@ class MapService {
 	 * @throws Exception
 	 */
 	public function getMapTilerFont(string $fontstack, string $range, ?string $key = null): array {
+		$fontstack = $this->validateUrlSegment($fontstack, 'font stack');
+		$range = $this->validateUrlSegment($range, 'font range');
+		$key = $this->validateMapTilerKey($key);
 		// https://api.maptiler.com/fonts/{fontstack}/{range}.pbf?key=' + apiKey
 		$url = 'https://api.maptiler.com/fonts/' . $fontstack . '/' . $range . '.pbf';
 		if ($key !== null) {
@@ -380,6 +418,8 @@ class MapService {
 	 * @throws Exception
 	 */
 	public function getMapTilerTiles(string $version, ?string $key = null): array {
+		$version = $this->validateUrlSegment($version, 'tiles version');
+		$key = $this->validateMapTilerKey($key);
 		$url = 'https://api.maptiler.com/tiles/' . $version . '/tiles.json';
 		if ($key !== null) {
 			$url .= '?key=' . $key;
@@ -408,6 +448,11 @@ class MapService {
 	 * @throws Exception
 	 */
 	public function getMapTilerTile(string $version, int $x, int $y, int $z, string $ext = '', ?string $key = null): array {
+		$version = $this->validateUrlSegment($version, 'tiles version');
+		if ($ext !== '' && !in_array($ext, self::MAPTILER_TILE_EXTENSIONS, true)) {
+			throw new Exception('Invalid tile extension');
+		}
+		$key = $this->validateMapTilerKey($key);
 		$url = 'https://api.maptiler.com/tiles/' . $version . '/' . $z . '/' . $x . '/' . $y;
 		if ($ext !== '') {
 			$url .= '.' . $ext;
@@ -475,6 +520,13 @@ class MapService {
 	 * @return string
 	 */
 	private function getMapTilerSpriteUrl(string $name, string $size, string $ext, bool $isNamedSprite): string {
+		$name = $this->validateUrlSegment($name, 'sprite name');
+		if ($size !== '' && preg_match('/^@2x$/', $size) !== 1) {
+			throw new Exception('Invalid sprite size');
+		}
+		if (!in_array($ext, self::MAPTILER_TILE_EXTENSIONS, true)) {
+			throw new Exception('Invalid sprite extension');
+		}
 		$base = $isNamedSprite
 			? 'https://api.maptiler.com/sprites/' . $name . '/sprite'
 			: 'https://api.maptiler.com/maps/' . $name . '/sprite';
@@ -487,6 +539,7 @@ class MapService {
 	 * @throws Exception
 	 */
 	public function getMapTilerResource(string $name): array {
+		$name = $this->validateUrlSegment($name, 'resource name');
 		$url = 'https://api.maptiler.com/resources/' . $name;
 		$response = $this->client->get($url, $this->getVectorProxyRequestOptions());
 		$body = $response->getBody();
@@ -512,6 +565,11 @@ class MapService {
 	 * @throws Exception
 	 */
 	private function getOpenFreeMapResponse(string $path): array {
+		// only allow validated path segments, the path must not escape
+		// the OpenFreeMap routes
+		foreach (explode('/', $path) as $segment) {
+			$this->validateUrlSegment($segment, 'resource path');
+		}
 		$url = self::OPENFREEMAP_HOST . '/' . $path;
 		$response = $this->client->get($url, $this->getVectorProxyRequestOptions());
 		$body = $response->getBody();
@@ -531,6 +589,7 @@ class MapService {
 	 * @throws Exception
 	 */
 	public function getOpenFreeMapStyle(string $style): array {
+		$style = $this->validateUrlSegment($style, 'style name');
 		$content = $this->getOpenFreeMapResponse('styles/' . $style)[0];
 		$replacementUrl = $this->getOpenFreeMapProxyBase();
 		$styleJson = json_decode(str_replace(self::OPENFREEMAP_HOST, $replacementUrl, $content), true);

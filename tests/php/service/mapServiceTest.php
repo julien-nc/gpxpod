@@ -95,4 +95,58 @@ class MapServiceTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->mapService->getRasterTile('osm', 1, 1, 1);
 	}
+
+	private function expectNoRequest(): void {
+		$this->client->expects(self::never())->method('get');
+	}
+
+	public function testMapTilerSegmentInjectionIsRejected(): void {
+		$this->expectNoRequest();
+		$cases = [
+			'style version' => fn () => $this->mapService->getMapTilerStyle('streets-v2/%2e%2e/tiles'),
+			'style query injection' => fn () => $this->mapService->getMapTilerStyle('streets-v2%3Fkey%3Dabc'),
+			'font stack' => fn () => $this->mapService->getMapTilerFont('Noto%20Sans%2F..%2Fetc', '0-255'),
+			'resource name' => fn () => $this->mapService->getMapTilerResource('logo.svg/%2e%2e/maps'),
+			'tile extension' => fn () => $this->mapService->getMapTilerTile('satellite-v2', 1, 1, 1, 'php'),
+			'sprite size' => fn () => $this->mapService->getMapTilerSpriteImage('streets-v2', '@evil', 'json'),
+			'openfreemap style' => fn () => $this->mapService->getOpenFreeMapStyle('liberty/%2e%2e'),
+			'openfreemap path' => fn () => $this->mapService->getOpenFreeMapResource('%2e%2e%2Fetc%2Fpasswd'),
+		];
+		foreach ($cases as $name => $call) {
+			try {
+				$call();
+				self::fail('Expected an exception for ' . $name);
+			} catch (Exception) {
+				// expected: no request must have been issued
+			}
+		}
+	}
+
+	public function testMapTilerValidParametersAreAccepted(): void {
+		$this->mockResponse('{"layers":[]}', 'application/json');
+		$style = $this->mapService->getMapTilerStyle('streets-v2', 'valid_key-1');
+		self::assertIsArray($style);
+	}
+
+	public function testMapTilerInvalidKeyIsDropped(): void {
+		$urls = [];
+		$this->client->expects(self::once())
+			->method('get')
+			->willReturnCallback(function (string $url) use (&$urls) {
+				$urls[] = $url;
+				$response = $this->createMock(IResponse::class);
+				$response->method('getBody')->willReturn('{"layers":[]}');
+				$response->method('getHeader')->with('content-type')->willReturn('application/json');
+				return $response;
+			});
+		$this->mapService->getMapTilerStyle('streets-v2', 'not#-a-valid-key?x=');
+		self::assertSame(['https://api.maptiler.com/maps/streets-v2/style.json'], $urls);
+	}
+
+	public function testOpenFreeMapResourceBuildsTheExpectedUrl(): void {
+		$this->mockResponse('binary-data', 'application/octet-stream');
+		$result = $this->mapService->getOpenFreeMapResource('fonts/Noto Sans Regular/0-255.pbf');
+		self::assertSame('binary-data', $result['body']);
+		self::assertSame('application/octet-stream', $result['content-type']);
+	}
 }
